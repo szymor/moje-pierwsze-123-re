@@ -109,7 +109,7 @@ def describe(d):
         if struct.unpack_from('<I', d, 4)[0] + 28 == len(d):
             return 'IMG', f'{w}x{h} bpp={bpp} method=0x{method:02x}'
         return 'GFX', f'first=IMG {w}x{h} bpp={bpp} method=0x{method:02x}'
-    if m in (b'ASPR', b'ACSP') and len(d) >= 16:
+    if m in (b'ASPR', b'ACSP', b'SPRT') and len(d) >= 16:
         n, w, h = struct.unpack_from('<III', d, 4)
         return m.decode(), f'frames={n} {w}x{h}'
     if m == b'RIFF' and d[8:12] == b'WAVE':

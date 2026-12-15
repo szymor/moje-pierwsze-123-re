@@ -1,0 +1,52 @@
+cmake_minimum_required(VERSION 3.20)
+project(mp123 VERSION 0.1.0 LANGUAGES C)
+
+set(CMAKE_C_STANDARD 17)
+set(CMAKE_C_STANDARD_REQUIRED ON)
+set(CMAKE_C_EXTENSIONS OFF)
+if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
+  set(CMAKE_BUILD_TYPE RelWithDebInfo)
+endif()
+
+option(MP123_SANITIZE "Build with AddressSanitizer and UBSan" OFF)
+option(MP123_FUZZ "Build the libFuzzer targets (needs Clang)" OFF)
+
+find_package(SDL3 3.4 REQUIRED CONFIG)
+
+add_library(mp123_options INTERFACE)
+target_compile_options(mp123_options INTERFACE -Wall -Wextra -Wpedantic -Wshadow)
+if(MP123_SANITIZE)
+  target_compile_options(mp123_options INTERFACE -fsanitize=address,undefined -fno-sanitize-recover=undefined)
+  target_link_options(mp123_options INTERFACE -fsanitize=address,undefined)
+endif()
+if(MP123_FUZZ)
+  target_compile_options(mp123_options INTERFACE -fsanitize=fuzzer-no-link,address,undefined
+                         -fno-sanitize-recover=undefined)
+  target_link_options(mp123_options INTERFACE -fsanitize=address,undefined)
+endif()
+
+# Headless core: no window, no audio device. SDL supplies files and memory only.
+add_library(mp123_core STATIC
+  src/formats/chunk.c
+  src/formats/img.c
+  src/formats/pe.c
+  src/vfs/vfs.c)
+target_include_directories(mp123_core PUBLIC src)
+target_link_libraries(mp123_core PUBLIC SDL3::SDL3 PRIVATE mp123_options)
+
+add_executable(mp123tool src/tool/main.c)
+target_link_libraries(mp123tool PRIVATE mp123_core mp123_options)
+
+add_executable(mp123 WIN32 src/player/main.c)
+target_link_libraries(mp123 PRIVATE mp123_core mp123_options)
+
+enable_testing()
+add_executable(test_core tests/test_core.c)
+target_link_libraries(test_core PRIVATE mp123_core mp123_options)
+add_test(NAME core COMMAND test_core)
+
+if(MP123_FUZZ)
+  add_executable(fuzz_formats tests/fuzz_formats.c)
+  target_link_libraries(fuzz_formats PRIVATE mp123_core mp123_options)
+  target_link_options(fuzz_formats PRIVATE -fsanitize=fuzzer)
+endif()

@@ -1,8 +1,8 @@
 # Porting plan: *Moje pierwsze 1 2 3* (Zabawy Matematyczne / Klasa 123)
 
-*Status: accepted 2026-12-15 with the defaults in §0; M0 done, see §4. First written 2026-12-09, based on a
+*Status: accepted 2026-12-15 with the defaults in §0; M0 and M1 done, see §4. First written 2026-12-09, based on a
 first inventory of the disc image and a static look at the main EXE (headers, imports, resources, strings).
-No behaviour has been traced in a disassembler or observed in the running original yet. Follows
+What has been traced and observed since is in `docs/formats/` and `docs/re/`. Follows
 [PORTING_GUIDELINES.md](PORTING_GUIDELINES.md) (version 2026-11-28); section
 references (§n) point there.*
 
@@ -36,7 +36,7 @@ The owner accepted the plan's defaults on 2026-12-15.
 | ISO 9660 | Volume `MP123`, system `WINDOWS95`, publisher `OPTIMUS-NEXUS`, preparer date `07.11.97`; no Joliet, no Rock Ridge; 206 946 sectors (the file has 148 extra trailing sectors, all zero) |
 | Main program | `SETUP/MP123.EXE`, PE32 i386 GUI, linked 1997-11-12, VERSIONINFO "NEXUS mp123" 1.0.0.1, language 0x0415 (Polish), SHA-256 `8c8c1fa7…29d8e` |
 | Title strings | "Zabawy Matematyczne", "Klasa 123" **[strings]** |
-| Compiler | Microsoft Visual C++ (MSVC CRT messages, `R60xx` table) **[strings]**. **Incrementally linked**: `.text` starts with a jump-thunk table (`0x401000: jmp 0x44bc20`, `0x401005: jmp 0x43bcc0`, …) **[disasm]**, typical of a non-release build — code is likely lightly optimised, which helps decompilation. The MSVC `rand()` multiplier `0x343FD` does not occur in the code **[radare2 byte search]**, so any randomness comes from another source (custom generator, `GetTickCount`) — find it in M3 |
+| Compiler | Microsoft Visual C++ (MSVC CRT messages, `R60xx` table) **[strings]**. **Incrementally linked**: `.text` starts with a jump-thunk table (`0x401000: jmp 0x44bc20`, `0x401005: jmp 0x43bcc0`, …) **[disasm]**, typical of a non-release build — code is likely lightly optimised, which helps decompilation. Randomness is the MSVC `rand()` (0x464900: seed × 0x343FD + 0x269EC3, bits 16–30) **[disasm]**; its seeding is still to be found (M3) |
 
 Audio tracks: a plain `.iso` cannot show them. The EXE imports no CD-audio MCI calls (only `MCIWndCreateA`),
 so Red Book audio is unlikely **[hyp]**; confirm from the physical disc's TOC if available.
@@ -76,20 +76,19 @@ All little-endian. Every count below is from a full scan of the extracted disc.
 
 | Format | Where | Observations so far |
 |---|---|---|
-| `IMG ` | 44 files + 3 EXE `IMAGE` resources; also inside GFX | 28-byte header: magic, u32 payload size (everything after these 28 bytes; holds for all 13 stand-alone files), u32 raw size, u32 width, u32 height, u16 bpp, u16 method, u32 (0 in the files looked at). First image of each file: 640×480 16 bpp method 2 (15×), 640×480 16 bpp method 0x33 (16×), 640×480 8 bpp method 0x13 (13×). Method 0x33/0x13 carries a second header (raw size, packed size, …) and an LZ-like bitstream; method 2 looks like run/sprite-style data. 8-bit files need a palette from somewhere (inside the file or code). |
+| `IMG ` | 52 pictures: 13 stand-alone, 36 in GFX bundles, 3 EXE `IMAGE` resources | **Solved, see [formats/img.md](formats/img.md).** LZW or RLE. The 8-bit files in `SETUP\IMG` are dissolve masks, not pictures. |
 | `ASPR` (*AniSprite*) | 100 files, 33 `ANISPRITE` EXE resources, inside GFX | Header: magic, u32 frame count, u32 w, u32 h, then position/bounds; frames are 16-bit run-length scanlines (`count, colour` pairs visible). Transparent sprite animation. |
 | `ACSP` | 596 `.SEQ` files (one more, `SEQ\Z23_8B.SEQ`, is **empty** on the disc) | Header: magic, u32 frames, u32 w=640, u32 h=480, u32 x, u32 y, u32 w, u32 h. Per frame: a rectangle (x, y, w, h) and a chunk header (chunk size, unpacked size, packed size, …) followed by the same LZ-like bitstream as IMG 0x33. Full-screen delta/dirty-rect animation **[hyp]**. |
-| `GFX` | 31 files | Concatenation of `IMG ` and `ASPR` chunks with **no directory or names**; the EXE indexes into it by position **[hyp]**. Names like `Z05_10b`, `Z5DLS4` in the EXE are WAV/SEQ names, not GFX entries. |
+| `GFX` | 31 files | Concatenation of `IMG `, `ASPR`, `ACSP` and `SPRT` chunks with **no directory or names**; the EXE reads them in a fixed order **[disasm]**. All 31 walk to the last byte. Names like `Z05_10b`, `Z5DLS4` in the EXE are WAV/SEQ names, not GFX entries. |
 | WAV | 623 files | All RIFF PCM 16-bit mono, 22 050 Hz (one at 32 000 Hz). SDL loads them directly. |
 | AVI | 3 | `LOGO`: MS Video 1 (CRAM) 400×300 15 fps, 555 RGB + PCM 44.1 kHz. `PIOSENKA`: Cinepak 400×300 15 fps + PCM 22 kHz. `WSTEP`: **Indeo 3** 640×480 9 fps + 8-bit PCM 22 kHz. Played by `MCIWndCreateA` **[strings]**. |
 | `RASTERFONT` | 1 EXE resource | `FONT` header, 256 glyphs, 8×16 1-bpp (VGA-style): the program draws some text at run time **[hyp: find where — score, numbers, debug?]**. |
 | Cursors | 5 `GROUP_CURSOR` | 32×32: three monochrome, two 4-bpp colour. Check for AND=1/XOR=1 inverted pixels (§6 cursors). |
 | Menu / accelerators | `MENU 101` | Plik: Exit (Esc); Opcje: Dźwięk (Ctrl+D), Muzyka (Ctrl+M), Pełen Ekran (Alt+Enter); Pomoc: O programie. Plus one OK/Cancel dialog. Text is CP1250 Polish. |
 
-Pixel format: the game renders in **16-bit colour**. The EXE contains both RGB555 (`0x7C00/0x3E0/0x1F`) and
-RGB565 (`0xF800/0x7E0`) masks, so it most likely converts 555 art to whatever the DirectDraw surface uses
-**[hyp]**. The port keeps a 640×480 RGB555 framebuffer (not indexed) and presents it as an
-`SDL_PIXELFORMAT_XRGB1555` texture. The 8-bit `SETUP\IMG` files are the exception to check.
+Pixel format: the game renders in **16-bit colour** and stores its art as **RGB565**; it converts to 555 only for a
+555 surface **[disasm, oracle]**. The port keeps a 640×480 RGB565 framebuffer (not indexed) and presents it as an
+`SDL_PIXELFORMAT_RGB565` texture.
 
 ### 1.4 What the EXE does **[strings/imports]**
 
@@ -141,7 +140,7 @@ Follows §6 with these title-specific choices:
   screen: intro (videos), main menu/map (`MENUA`), suitcase (`WALIZKA`), credits (`AUTORZY`), and
   `tasks/z01.c … z25.c`, each implementing its task from a written spec (`docs/tasks/Znn.md`), named
   after the original's function addresses.
-- **Display:** 640×480 RGB555 framebuffer, logical presentation with integer/smooth scaling, F11/Alt+Enter
+- **Display:** 640×480 RGB565 framebuffer, logical presentation with integer/smooth scaling, F11/Alt+Enter
   full-screen (Alt+Enter is original; the window/full-screen switch itself is reproduced, not the DirectDraw
   mode change). Window client area and the Win95 menu bar: decide whether the port shows a menu bar
   (original has one in windowed mode) — reproduce its functions (sound/music toggles, exit, about) as an
@@ -163,7 +162,7 @@ Follows §6 with these title-specific choices:
 ### Dropped on purpose (§6)
 
 CD-drive detection and `mp123.cd` check, AUTORUN, installer/uninstaller, registry keys, DirectX setup,
-`IMAGEHLP.DLL`, DirectDraw mode switching and 555/565 conversion (port is always 555 internally), WinHelp
+`IMAGEHLP.DLL`, DirectDraw mode switching and 555/565 conversion (port is always 565 internally), the low-memory `*8M` menu variants, WinHelp
 file (unless used), `X:\WOJNA` / `X:\NIEBO` dev paths and `TEST*.SEQ` (after proving them unreachable),
 `OutputDebugStringA` diagnostics.
 
@@ -214,7 +213,8 @@ Rough effort split: M1–M2 ≈ 20 %, M3 ≈ 15 %, M4 ≈ 10 %, **M5 ≈ 40 %** 
 | # | State |
 |---|---|
 | M0 | Done 2026-12-15: manifest, classification, Ghidra project script, notes ([INVENTORY.md](INVENTORY.md)) |
-| M1–M7 | Not started |
+| M1 | Done 2026-12-15: all 52 pictures equal in C and Python; title screen equal to the original on every pixel, menu background equal outside its sprites ([re/oracle.md](re/oracle.md)). The CI workflow has not run yet: the repository has no remote |
+| M2–M7 | Not started |
 
 ## 5. Testing
 
@@ -224,9 +224,9 @@ As §8, with these specifics:
   AVI frames vs `ffmpeg` decode (if FFmpeg is used, compare against a second decoder for MS Video 1/Cinepak).
 - Self-test: every name in the EXE's per-task tables resolves to a file in the merged VFS; every GFX
   index the code uses exists.
-- Determinism: virtual clock + seeded RNG. The MSVC `rand()` LCG is not in the EXE, so if tasks pick
-  random numbers, find and reproduce the actual generator (custom or `GetTickCount`-based **[hyp]**) so
-  oracle and port can be driven to the same state, or steer them through `--goto task --seed`.
+- Determinism: virtual clock + seeded RNG. The game uses the MSVC `rand()`
+  (0x464900): reproduce it and its seeding, so oracle and port can be driven to the same state, or steer them
+  through `--goto task --seed`.
 - Screen tests run the port with `SDL_VIDEO_DRIVER=offscreen`, `SDL_AUDIO_DRIVER=dummy`, compare the
   640×480 client area only.
 - Audio is checked by event traces (which WAV started when, on which channel) against `WINEDEBUG=+dsound,+winmm`
@@ -239,17 +239,17 @@ As §8, with these specifics:
 | # | Risk / question | Mitigation |
 |---|---|---|
 | R1 | **Game logic is code, not data.** 24 tasks + shell must be reverse-engineered individually; largest cost and the main source of fidelity bugs. | Per-task specs before code; start with the simplest task; record every rule with an address; oracle recordings of each task's success/failure paths. |
-| R2 | The LZ-like compression in `IMG 0x33/0x13` and `ACSP` is unknown. | Find the decompressor via xrefs from the magic checks; write it down as a rule set; Python reader first; acceptance = unpacked size matches header for every chunk on the disc. |
-| R3 | 555 vs 565 handling, and 8-bit `SETUP\IMG` palettes. | Confirm from code which format the art is stored in; compare decoded pixels against oracle screenshots taken in a 16-bit mode. |
+| R2 | ~~The LZ-like compression is unknown.~~ **Closed in M1:** LZW variant, [formats/img.md](formats/img.md). `ACSP` frames call the same decoder (0x45e180), not decoded yet. | Find the decompressor via xrefs from the magic checks; write it down as a rule set; Python reader first; acceptance = unpacked size matches header for every chunk on the disc. |
+| R3 | ~~555 vs 565 handling, and 8-bit `SETUP\IMG` palettes.~~ **Closed in M1:** 565; the 8-bit files are masks without a palette. | Confirm from code which format the art is stored in; compare decoded pixels against oracle screenshots taken in a 16-bit mode. |
 | R4 | `WSTEP.AVI` is Indeo 3 — needs FFmpeg (LGPL) or a custom decoder; licence/packaging implications. | Owner decision (§0). libavcodec dynamic, built LGPL-only with just the three decoders, is the cheapest. |
 | R5 | Window/full-screen and the Win95 menu bar: what exactly is visible in windowed mode, and does full-screen change resolution? | Trace window creation and `SetMenu`/`SetWindowPos`; reproduce the client area only; record the menu-bar decision. |
 | R6 | Concurrent sound channels and their priorities (DirectSound + waveOut + sndPlaySound). | Trace the sound module in M3; Wine traces. |
 | R7 | Where runtime text is drawn with `RASTERFONT` (and in which codepage). | The EXE imports nothing from GDI32 and no `DrawText` **[imports]**, so `RASTERFONT` is the only text path seen so far. Find its xrefs in M3. |
 | R8 | Lookup order between installed `SETUP\` files and the CD (duplicates like `SETUP\SEQ\DZ1L1.SEQ` vs `SEQ\DZ1L1.SEQ`). | Compared: 261 files exist in both places, 258 are identical. `DZ3L1`, `DZ5L1` and `DZ16L1.SEQ` have equal sizes but 52–88 scattered bytes differ, so one copy may be damaged: decode both in M2. Still to do: trace path building. |
-| R9 | Wine artefacts with DirectDraw 16-bit and MCIWnd. | Second oracle (Win98 in an emulator) for disputed screens; record Wine-only effects. |
+| R9 | Wine artefacts with DirectDraw 16-bit and MCIWnd. Known ones and their workarounds: [re/oracle.md](re/oracle.md). Videos cannot be compared under Wine. | Second oracle (Win98 in an emulator) for disputed screens; record Wine-only effects. |
 | R10 | Legal: content stays with the rights holders; RE for interoperability is the owner's call. | Never commit assets, shots, extracted data or the Ghidra database (§1, §9). |
 
 ## 7. Next steps
 
-1. Locate the IMG/ACSP decompressor in Ghidra and write its rules down (unblocks M1/M2).
-2. Start M1: CMake + SDL3 skeleton, VFS, Python `IMG ` reader.
+1. M2: frame contents of `ASPR`, `ACSP` and `SPRT`; first check is the menu's monkey and tool bar against the original.
+2. M2: compare the two copies of `DZ3L1`, `DZ5L1` and `DZ16L1.SEQ` (R8).

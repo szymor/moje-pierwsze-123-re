@@ -6,6 +6,7 @@ Read first:
 - `docs/PORTING_GUIDELINES.md`: rules for the whole project. Its "Rules that are not optional" always apply.
 - `docs/PORTING_PLAN.md`: owner decisions, milestones and status, risks.
 - `docs/INVENTORY.md` and `docs/manifest.tsv`: what is on the disc.
+- `docs/formats/`: format specs. `docs/re/`: how the original behaves, and how to run it (`oracle.md`).
 
 Hard rules:
 - Never commit or package anything from the disc or derived from it: assets, screenshots, extracted resources,
@@ -16,6 +17,22 @@ Hard rules:
 - Files from the disc are untrusted input: run Python that reads them with `-I`, bounds-check in C.
 
 Commands:
+
+```bash
+cmake -S . -B build -G Ninja && cmake --build build
+```
+
+```bash
+tools/check "Moje pierwsze 1 2 3.iso"
+```
+
+```bash
+./build/mp123 --data "Moje pierwsze 1 2 3.iso" --view ZADANIA/Z01.GFX#0
+```
+
+```bash
+cmake -S . -B build-win -G Ninja -DCMAKE_TOOLCHAIN_FILE=cmake/mingw-w64.cmake && cmake --build build-win
+```
 
 ```bash
 python3 -I tools/manifest.py "Moje pierwsze 1 2 3.iso" docs/manifest.tsv --check
@@ -35,3 +52,8 @@ tools/ghidra/setup.sh "Moje pierwsze 1 2 3.iso"
 
 `setup.sh` refuses to overwrite an existing Ghidra project. Search its text export with
 `rg PATTERN ghidra/export/`.
+
+Layout: `src/vfs/` (the disc), `src/formats/` (one reader per format), `src/tool/` (`mp123tool`, headless),
+`src/player/` (`mp123`, so far only the viewer), `tests/` (hand-made data only), `tools/mp123fmt.py` (reference
+reader), `tools/oracle/` (the original under Wine). Every format gets a Python and a C reader whose dumps must be
+identical; add new dumps to `tools/check`.

@@ -1,0 +1,35 @@
+#!/bin/sh
+# Run every test layer. Usage: tools/check [DISC.iso]
+# Without the disc only the build and the hand-made tests run. Output goes to out/.
+set -eu
+cd "$(dirname "$0")/.."
+mkdir -p out
+step() { printf '== %s\n' "$1"; }
+
+step "build and unit tests (sanitizers on)"
+cmake -S . -B build-san -G Ninja -DMP123_SANITIZE=ON >/dev/null
+cmake --build build-san >out/build.log 2>&1 || { cat out/build.log; exit 1; }
+if grep -q 'warning:' out/build.log; then grep 'warning:' out/build.log; exit 1; fi
+ctest --test-dir build-san --output-on-failure >out/ctest.log || { cat out/ctest.log; exit 1; }
+
+[ $# -ge 1 ] || { echo "passed (no disc given, so the disc layers were skipped)"; exit 0; }
+iso=$1
+tool=build-san/mp123tool
+
+step "manifest"
+python3 -I tools/manifest.py "$iso" docs/manifest.tsv --check >/dev/null
+
+step "disc image against extracted folder"
+[ -f extracted/SETUP/MP123.EXE ] && [ -d extracted/WAV ] || 7z x -y -oextracted "$iso" '-x!REDIST' >/dev/null
+"$tool" ls "$iso" | grep -v '^REDIST/' >out/ls-iso.txt
+"$tool" ls extracted | grep -v '^REDIST/' >out/ls-dir.txt
+cmp out/ls-iso.txt out/ls-dir.txt
+
+step "pictures: C against Python"
+"$tool" img-dump "$iso" --raw out/img-c.raw >out/img-c.txt
+python3 -I tools/mp123fmt.py img-dump extracted --raw out/img-py.raw >out/img-py.txt
+cmp out/img-c.txt out/img-py.txt
+cmp out/img-c.raw out/img-py.raw
+[ "$(wc -l <out/img-c.txt)" -eq 52 ]
+
+echo passed
