@@ -11,10 +11,15 @@ enum { COMMAND_MODE_A = 0x159, COMMAND_MODE_B, COMMAND_REPEAT, COMMAND_AGAIN, CO
 
 enum { TASK_BUTTONS = 6, KEEP = -1 };
 
+/* The phases that most tasks have. */
+enum { GUESS, GUESSED, COUNT, RESULT };
+enum { START = 100, CHOOSE = 200 };
+
 typedef struct {
     int phase, step;
     int count;            /* the number the round is about */
     bool mode_a;
+    int mistakes;
     int seconds;          /* since the mouse was last used */
     int x, y;             /* of the figure */
 
@@ -42,6 +47,41 @@ bool task_mouse(Game *g, Task *t, MouseCode code, int x, int y);
 void task_second(Game *g, Task *t); /* counts, and goes back to the map after the end */
 void task_draw(Game *g, Task *t, const SpriteTarget *target);
 void task_finish(Game *g, Task *t);
+/* Pictures of a task in the order of its bundle; img first, then 'count' sprites one after the other. */
+bool task_load_bundle(Game *g, const char *path, Sprite *const *sprites, int count);
+
+/* rand() scaled like the original does it, 0 to n - 1. n itself comes out once in 32768 times, which the
+ * original mostly does not expect; here it becomes n - 1. */
+int task_random(Game *g, int n);
+void task_random_frame(Game *g, Anim *a);
+
+/* The choice of a tile on the panel, the same in several tasks. */
+enum { TILES = 6 };
+typedef struct {
+    Sprite *sprites[TILES];
+    Anim anims[TILES];
+} Tiles;
+
+void tiles_reset(Tiles *tiles);
+void tiles_draw_resting(Tiles *tiles, const SpriteTarget *t);
+/* Draw the pressed one, the task's step. True when it has ended. */
+bool tiles_play(Game *g, Tiles *tiles, int tile, const SpriteTarget *t);
+bool tiles_mouse(Game *g, Task *task, Tiles *tiles, MouseCode code, int x, int y);
+
+/* Praise after the count: steps 100 to 103, then the task is finished. */
+void task_step_result(Game *g, Task *t);
+/* The large number turning beside it. */
+void task_draw_number(Game *g, Anim *a, Sprite *s, const SpriteTarget *t);
+/* A press on something counted before, or wrong: the third one in mode A gets a comment. */
+void task_mistake(Game *g, Task *t);
+/* Reminders while counting (phase 2): after 30 s, in mode A also after 60 s. */
+void task_remind(Game *g, Task *t);
+/* Number the task's recordings start with: 3 for DZ3L1, Z3DLS2 and Z03_8M. */
+int task_number(const Game *g);
+/* Start an animation and a recording: "DZ%dL1". */
+void task_tell(Game *g, Task *t, const char *pattern);
+void task_tell_aside(Game *g, Task *t, const char *pattern); /* the same with task_speak */
+
 void task_describe(const Task *t, char *out, size_t size);
 
 #endif

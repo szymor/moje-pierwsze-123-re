@@ -133,7 +133,7 @@ static bool dump_sprite(const char *label, const Uint8 *data, size_t size)
     if (!sprite_load(&s, data, size)) return false;
     for (int i = 0; i < SCREEN_W * SCREEN_H; i++)
         screen[i] = background[i] = (Uint16)(i % SCREEN_W * 3 + i / SCREEN_W * 1237);
-    SpriteTarget t = { screen, background, SCREEN_W, SCREEN_H };
+    SpriteTarget t = { screen, background, SCREEN_W, SCREEN_H, false, false };
     printf("%s %s %ux%u frames=%d/%u\n", label, kinds[s.kind], (unsigned)s.width, (unsigned)s.height, s.count,
            (unsigned)s.declared);
     for (int i = 0; i < s.count; i++) {

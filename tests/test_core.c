@@ -136,7 +136,7 @@ static void test_sprites(void)
     enum { W = 8 };
     Uint16 screen[W], back[W];
     for (int i = 0; i < W; i++) screen[i] = back[i] = 0x1111;
-    SpriteTarget t = { screen, back, W, 1 };
+    SpriteTarget t = { screen, back, W, 1, false, false };
     Uint8 data[256];
     Sprite s;
 

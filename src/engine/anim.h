@@ -16,6 +16,7 @@ typedef struct {
 
 /* From frame 0. The rate is in frames per second. */
 void anim_start(Anim *a, int count, double rate, bool loop);
+void anim_go_to(Anim *a, int frame); /* and play on from there */
 void anim_stop_at(Anim *a, int frame);
 bool anim_playing(const Anim *a);
 /* Once per drawing. An animation that is played once goes back to frame 0 at its end and stops. */

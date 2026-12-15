@@ -18,6 +18,7 @@ typedef struct {
     const char *sound; /* said when the pointer arrives */
     ButtonState state;
     int frame;
+    bool hidden;       /* drawn by the screen itself, if at all */
 } Button;
 
 typedef enum { BUTTON_MISSED, BUTTON_HIT, BUTTON_ENTERED, BUTTON_CLICKED } ButtonEvent;

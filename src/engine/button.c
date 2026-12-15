@@ -25,7 +25,7 @@ void button_set(Button *b, ButtonState state)
 ButtonEvent button_mouse(Button *b, MouseCode code, int x, int y)
 {
     if (b->state >= BUTTON_OFF) return BUTTON_MISSED;
-    if (!sprite_hit(&b->sprite, 1, 0, 0, x, y)) {
+    if (!sprite_hit(&b->sprite, b->sprite.count > 1, 0, 0, x, y)) {
         /* Dragged off, the button looks normal but still counts as held (0x45e360). */
         if (b->state == BUTTON_PRESSED && code == MOUSE_MOVE) b->frame = 0;
         else button_set(b, BUTTON_NORMAL);
@@ -41,5 +41,5 @@ ButtonEvent button_mouse(Button *b, MouseCode code, int x, int y)
 
 void button_draw(Button *b, const SpriteTarget *t)
 {
-    sprite_draw(&b->sprite, b->frame, t, 0, 0);
+    if (!b->hidden) sprite_draw(&b->sprite, b->frame, t, 0, 0);
 }

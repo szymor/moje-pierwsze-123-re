@@ -2,12 +2,9 @@
 #include "screens/screens.h"
 #include "screens/task.h"
 
-enum { FRUITS = 14, TILES = 6, LEAST = 11, NUMBERS = FRUITS - LEAST + 1, WHOLE_FRAMES_PER_SECOND = GAME_FPS / 2,
-       FALL = 12, SLIDE = 8, GROUND = 354, SLOT = 42, FIRST_SLOT = 4, TEN = 10, MISTAKES = 3,
-       FIRST_REMINDER = 30, SECOND_REMINDER = 60, FIGURE_Y = -20 };
-
-enum { GUESS, GUESSED, COUNT, RESULT }; /* phases */
-enum { START = 100, CHOOSE = 200, FALLING = 200, INSTRUCT = 300 };
+enum { FRUITS = 14, LEAST = 11, NUMBERS = FRUITS - LEAST + 1, WHOLE_FRAMES_PER_SECOND = GAME_FPS / 2,
+       FALL = 12, SLIDE = 8, GROUND = 354, SLOT = 42, FIRST_SLOT = 4, TEN = 10, FIGURE_Y = -20,
+       FALLING = 200, INSTRUCT = 300 };
 
 typedef struct {
     int x, y;
@@ -21,24 +18,18 @@ typedef struct {
     Sprite first_tile[NUMBERS], other_tiles[TILES - 1], result[NUMBERS];
     bool panel_shown;
     int panel_frame;
-    Anim tiles[TILES], result_anim;
+    Tiles tiles;
+    Anim result_anim;
     Fruit fruits[FRUITS];
-    int mistakes;
 } Z01;
 
 static const int on_tree[FRUITS][2] = { { 360, 60 },  { 390, 40 },  { 440, 60 },  { 500, 75 },  { 540, 110 },
                                         { 490, 130 }, { 430, 125 }, { 398, 105 }, { 335, 100 }, { 290, 120 },
                                         { 530, 210 }, { 470, 177 }, { 390, 180 }, { 320, 175 } };
 
-static Sprite *tile_sprite(Z01 *z, int tile)
-{
-    return tile ? &z->other_tiles[tile - 1] : &z->first_tile[z->task.count - LEAST];
-}
-
 static void new_number(Game *g, Z01 *z)
 {
-    int number = game_random(g) * NUMBERS / 32767 + LEAST;
-    z->task.count = SDL_min(number, FRUITS);
+    z->task.count = LEAST + task_random(g, NUMBERS);
 }
 
 static void reset_fruits(Z01 *z, int frames_per_second)
@@ -58,14 +49,16 @@ static void new_round(Game *g, Z01 *z)
     z->task.step = START;
     z->panel_shown = false;
     z->panel_frame = 0;
-    for (int i = 0; i < TILES; i++) anim_start(&z->tiles[i], tile_sprite(z, i)->count, 0, false);
+    z->tiles.sprites[0] = &z->first_tile[z->task.count - LEAST];
+    for (int i = 1; i < TILES; i++) z->tiles.sprites[i] = &z->other_tiles[i - 1];
+    tiles_reset(&z->tiles);
     reset_fruits(z, 0);
     task_set_buttons(g, 0, 0, 0, 0, 0, 0);
 }
 
 static void start_counting(Game *g, Z01 *z)
 {
-    z->mistakes = 0;
+    z->task.mistakes = 0;
     z->task.phase = COUNT;
     z->task.step = INSTRUCT;
     z->task.seconds = 0;
@@ -90,19 +83,12 @@ static bool load(Game *g)
     Z01 *z = g->screen;
     z->task.y = FIGURE_Y;
     if (!task_load(g, &z->task)) return false;
-    size_t size, offset = 0;
-    Img img = { 0 };
-    Uint8 *data = vfs_read_game(g->vfs, "ZADANIA/Z01.GFX", &size);
-    bool ok = data && game_bundle_next(data, size, &offset, &img, NULL) && game_set_background(g, &img) &&
-              game_bundle_next(data, size, &offset, NULL, &z->panel) &&
-              game_bundle_next(data, size, &offset, NULL, &z->whole) &&
-              game_bundle_next(data, size, &offset, NULL, &z->cut);
-    for (int i = 0; ok && i < NUMBERS; i++) ok = game_bundle_next(data, size, &offset, NULL, &z->first_tile[i]);
-    for (int i = 0; ok && i < TILES - 1; i++) ok = game_bundle_next(data, size, &offset, NULL, &z->other_tiles[i]);
-    for (int i = 0; ok && i < NUMBERS; i++) ok = game_bundle_next(data, size, &offset, NULL, &z->result[i]);
-    img_free(&img);
-    SDL_free(data);
-    if (!ok) return false;
+    Sprite *sprites[3 + 2 * NUMBERS + TILES - 1] = { &z->panel, &z->whole, &z->cut };
+    int n = 3;
+    for (int i = 0; i < NUMBERS; i++) sprites[n++] = &z->first_tile[i];
+    for (int i = 0; i < TILES - 1; i++) sprites[n++] = &z->other_tiles[i];
+    for (int i = 0; i < NUMBERS; i++) sprites[n++] = &z->result[i];
+    if (!task_load_bundle(g, "ZADANIA/Z01.GFX", sprites, n)) return false;
     new_number(g, z);
     new_round(g, z);
     return true;
@@ -139,11 +125,10 @@ static void draw_scene(Game *g, const SpriteTarget *still)
 {
     Z01 *z = g->screen;
     /* Mixed with the scene as it is so far, not with the bare background (0x455640). */
-    const SpriteTarget here = { still->pixels, still->pixels, still->w, still->h }, *t = &here;
+    const SpriteTarget here = { still->pixels, still->pixels, still->w, still->h, false, false }, *t = &here;
     if (z->panel_shown) {
         sprite_draw(&z->panel, z->panel_frame, t, 0, 0);
-        for (int i = 0; i < TILES && !z->panel_frame; i++)
-            if (!anim_playing(&z->tiles[i])) sprite_draw(tile_sprite(z, i), z->tiles[i].frame, t, 0, 0);
+        if (!z->panel_frame) tiles_draw_resting(&z->tiles, t);
     }
     if (z->task.phase != COUNT || z->task.step >= INSTRUCT) draw_fruits(g, z, t);
 }
@@ -152,10 +137,7 @@ static void step_guess(Game *g, Z01 *z, const SpriteTarget *t)
 {
     Task *task = &z->task;
     if (task->step < TILES) {
-        Anim *tile = &z->tiles[task->step];
-        sprite_draw(tile_sprite(z, task->step), tile->frame, t, 0, 0);
-        if (!g->redraw) anim_advance(tile);
-        if (anim_playing(tile)) return;
+        if (!tiles_play(g, &z->tiles, task->step, t)) return;
         task->phase = GUESSED;
         task->step = START;
         reset_fruits(z, 0);
@@ -259,61 +241,24 @@ static void step_count(Game *g, Z01 *z, const SpriteTarget *t)
     }
 }
 
-static void draw_result(Z01 *z, const SpriteTarget *t)
-{
-    sprite_draw(&z->result[z->task.count - LEAST], z->result_anim.frame, t, 0, 0);
-}
-
-static void step_result(Game *g, Z01 *z, const SpriteTarget *t)
-{
-    Task *task = &z->task;
-    char name[16];
-    draw_result(z, t);
-    if (!g->redraw) anim_advance(&z->result_anim);
-    if (!task_done(g, task)) return;
-    switch (task->step++) {
-    case START:
-        SDL_snprintf(name, sizeof name, "DEND%d", task->count);
-        task_play(g, task, "Z01_8M", true);
-        audio_play(&g->audio, name, VOLUME_FULL);
-        break;
-    case START + 1:
-        task_play(g, task, "Z01_8D", true);
-        audio_play(&g->audio, "DS3", VOLUME_FULL);
-        break;
-    case START + 2:
-        task_play(g, task, task->mode_a ? "Z1DLS4" : "Z1DLS3", true);
-        audio_play(&g->audio, task->mode_a ? "DLS4" : "DLS3", VOLUME_FULL);
-        break;
-    default: task_finish(g, task); break;
-    }
-}
-
 static void draw(Game *g, const SpriteTarget *t)
 {
     Z01 *z = g->screen;
+    Sprite *number = &z->result[z->task.count - LEAST];
     task_draw(g, &z->task, t);
     switch (z->task.phase) {
     case GUESS: step_guess(g, z, t); break;
     case GUESSED: step_guessed(g, z); break;
     case COUNT: step_count(g, z, t); break;
-    case RESULT: step_result(g, z, t); break;
-    case PHASE_FINISHED: draw_result(z, t); break; /* the original leaves the last one on the screen */
+    case RESULT:
+        task_draw_number(g, &z->result_anim, number, t);
+        task_step_result(g, &z->task);
+        break;
+    case PHASE_FINISHED: /* the original leaves the last one on the screen */
+        sprite_draw(number, z->result_anim.frame, t, 0, 0);
+        break;
     default: break;
     }
-}
-
-static bool choose_tile(Game *g, Z01 *z, MouseCode code, int x, int y)
-{
-    int hit = -1;
-    for (int i = 0; i < TILES; i++)
-        if (sprite_hit(tile_sprite(z, i), z->tiles[i].frame, 0, 0, x, y)) hit = i;
-    if (hit >= 0 && code == MOUSE_DOWN) {
-        anim_start(&z->tiles[hit], tile_sprite(z, hit)->count, SPRITE_FPS, false);
-        z->task.step = hit;
-        audio_play(&g->audio, "KLIK", VOLUME_FULL);
-    }
-    return hit >= 0;
 }
 
 static bool count_fruit(Game *g, Z01 *z, MouseCode code, int x, int y)
@@ -336,11 +281,8 @@ static bool count_fruit(Game *g, Z01 *z, MouseCode code, int x, int y)
         task_play(g, task, "Z01_8M", true);
         audio_play(&g->audio, name, VOLUME_FULL);
         task_set_buttons(g, KEEP, KEEP, KEEP, 1, KEEP, KEEP);
-    } else if (++z->mistakes >= MISTAKES && task->mode_a) {
-        z->mistakes = 0;
-        task_speak(g, task, "Z2DLS2", "DLS2");
     } else {
-        audio_play(&g->audio, "DS2", VOLUME_FULL);
+        task_mistake(g, task);
     }
     return true;
 }
@@ -351,7 +293,7 @@ static bool mouse(Game *g, MouseCode code, int x, int y)
     bool active = false;
     if (code == MOUSE_DOUBLE) code = MOUSE_DOWN;
     z->task.seconds = 0;
-    if (z->task.phase == GUESS && z->task.step == CHOOSE) active = choose_tile(g, z, code, x, y);
+    if (z->task.phase == GUESS && z->task.step == CHOOSE) active = tiles_mouse(g, &z->task, &z->tiles, code, x, y);
     else if (z->task.phase == COUNT && z->task.step < START) active = count_fruit(g, z, code, x, y);
     return task_mouse(g, &z->task, code, x, y) || active;
 }
@@ -395,14 +337,7 @@ static void second(Game *g)
 {
     Task *task = &((Z01 *)g->screen)->task;
     task_second(g, task);
-    if (task->phase != COUNT) return;
-    if (task->mode_a && task->seconds >= SECOND_REMINDER) {
-        task_speak(g, task, "Z2DLS2", "DLS2");
-        task->seconds = 0;
-    } else if (task->seconds == FIRST_REMINDER) {
-        task_speak(g, task, "Z1DLS1", "DLS1");
-        if (!task->mode_a) task->seconds = 0;
-    }
+    task_remind(g, task);
 }
 
 static void describe(Game *g, char *out, size_t size) { task_describe(&((Z01 *)g->screen)->task, out, size); }

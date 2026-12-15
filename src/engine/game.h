@@ -23,13 +23,18 @@ enum { COMMAND_REDRAW = 0x6D, COMMAND_NEXT = 0x6E };
 
 typedef enum { PROGRESS_NEVER, PROGRESS_OPENED, PROGRESS_FINISHED } Progress;
 
-enum { TASKS = 24, MAX_BUTTONS = 9 };
+enum { TASKS = 24, MAX_BUTTONS = 10, SUITCASE_PLACES = 5 };
 
 /* MP123.CFG, in the order of the file (docs/formats/res.md). */
 typedef struct {
     Sint32 drive, effects, music, unused, music_volume, button_volume, intro;
     Sint32 menu, task, map_x, map_y; /* where to go back to */
 } Settings;
+
+/* WALIZKA.SET: places to jump to. */
+typedef struct {
+    Sint32 screen, task, x, y;
+} Bookmark;
 
 typedef struct Game Game;
 
@@ -58,6 +63,7 @@ struct Game {
     Cursor cursor_active, cursor_idle;
     Settings settings;
     Sint32 progress[TASKS];
+    Bookmark suitcase[SUITCASE_PLACES];
     char *save_folder; /* with a separator at the end; NULL keeps nothing */
     Uint32 random;
 
@@ -111,6 +117,9 @@ bool game_resource(Game *g, const char *type, int id, const Uint8 **data, size_t
 /* The next part of a bundle. Exactly one of the two is wanted. */
 bool game_bundle_next(const Uint8 *data, size_t size, size_t *offset, Img *img, Sprite *sprite);
 bool game_set_background(Game *g, const Img *img);
+bool game_is_map(int screen);
+int game_packed(const Game *g); /* valid bookmarks in the suitcase */
+void game_dissolve(Game *g);    /* from what is shown now to the scene as it is now */
 void game_say_task(Game *g, int task); /* what is said on arriving at a task */
 
 #endif

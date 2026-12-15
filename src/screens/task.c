@@ -1,6 +1,6 @@
 #include "screens/task.h"
 
-enum { BLINK_PERIOD = 16, SECONDS_TO_MAP = 30 };
+enum { BLINK_PERIOD = 16, SECONDS_TO_MAP = 30, FIRST_REMINDER = 30, SECOND_REMINDER = 60, MISTAKES = 3 };
 
 bool task_load(Game *g, Task *t)
 {
@@ -150,6 +150,136 @@ void task_finish(Game *g, Task *t)
     task_set_buttons(g, 0, 0, 0, 0, 1, 1);
     t->phase = PHASE_FINISHED;
     t->seconds = 0;
+}
+
+bool task_load_bundle(Game *g, const char *path, Sprite *const *sprites, int count)
+{
+    size_t size, offset = 0;
+    Img img = { 0 };
+    Uint8 *data = vfs_read_game(g->vfs, path, &size);
+    bool ok = data && game_bundle_next(data, size, &offset, &img, NULL) && game_set_background(g, &img);
+    for (int i = 0; ok && i < count; i++) ok = game_bundle_next(data, size, &offset, NULL, sprites[i]);
+    img_free(&img);
+    SDL_free(data);
+    return ok;
+}
+
+int task_random(Game *g, int n)
+{
+    int number = game_random(g) * n / 32767;
+    return SDL_min(number, n - 1);
+}
+
+void task_random_frame(Game *g, Anim *a) { anim_go_to(a, task_random(g, SDL_max(a->count, 1))); }
+
+void tiles_reset(Tiles *tiles)
+{
+    for (int i = 0; i < TILES; i++) anim_start(&tiles->anims[i], tiles->sprites[i]->count, 0, false);
+}
+
+void tiles_draw_resting(Tiles *tiles, const SpriteTarget *t)
+{
+    for (int i = 0; i < TILES; i++)
+        if (!anim_playing(&tiles->anims[i])) sprite_draw(tiles->sprites[i], tiles->anims[i].frame, t, 0, 0);
+}
+
+bool tiles_play(Game *g, Tiles *tiles, int tile, const SpriteTarget *t)
+{
+    Anim *a = &tiles->anims[tile];
+    sprite_draw(tiles->sprites[tile], a->frame, t, 0, 0);
+    if (!g->redraw) anim_advance(a);
+    return !anim_playing(a);
+}
+
+bool tiles_mouse(Game *g, Task *task, Tiles *tiles, MouseCode code, int x, int y)
+{
+    int hit = -1;
+    for (int i = 0; i < TILES; i++)
+        if (sprite_hit(tiles->sprites[i], tiles->anims[i].frame, 0, 0, x, y)) hit = i;
+    if (hit >= 0 && code == MOUSE_DOWN) {
+        anim_start(&tiles->anims[hit], tiles->sprites[hit]->count, SPRITE_FPS, false);
+        task->step = hit;
+        audio_play(&g->audio, "KLIK", VOLUME_FULL);
+    }
+    return hit >= 0;
+}
+
+int task_number(const Game *g) { return g->current / SCREEN_TASK; }
+
+static void name_of(const Game *g, const char *pattern, char *out, size_t size)
+{
+    SDL_snprintf(out, size, pattern, task_number(g));
+}
+
+void task_tell(Game *g, Task *t, const char *pattern)
+{
+    char name[16];
+    name_of(g, pattern, name, sizeof name);
+    task_play(g, t, name, true);
+    audio_play(&g->audio, name, VOLUME_FULL);
+}
+
+void task_tell_aside(Game *g, Task *t, const char *pattern)
+{
+    char name[16];
+    name_of(g, pattern, name, sizeof name);
+    task_speak(g, t, name, name);
+}
+
+void task_step_result(Game *g, Task *t)
+{
+    char anim[16], sound[16];
+    if (!task_done(g, t)) return;
+    switch (t->step++) {
+    case START:
+        name_of(g, "Z%02d_8M", anim, sizeof anim);
+        SDL_snprintf(sound, sizeof sound, "DEND%d", t->count);
+        break;
+    case START + 1:
+        name_of(g, "Z%02d_8D", anim, sizeof anim);
+        SDL_strlcpy(sound, "DS3", sizeof sound);
+        break;
+    case START + 2:
+        name_of(g, t->mode_a ? "Z%dDLS4" : "Z%dDLS3", anim, sizeof anim);
+        SDL_strlcpy(sound, t->mode_a ? "DLS4" : "DLS3", sizeof sound);
+        break;
+    default: task_finish(g, t); return;
+    }
+    task_play(g, t, anim, true);
+    audio_play(&g->audio, sound, VOLUME_FULL);
+}
+
+void task_draw_number(Game *g, Anim *a, Sprite *s, const SpriteTarget *t)
+{
+    sprite_draw(s, a->frame, t, 0, 0);
+    if (!g->redraw) anim_advance(a);
+}
+
+void task_mistake(Game *g, Task *t)
+{
+    char name[16];
+    if (++t->mistakes < MISTAKES || !t->mode_a) {
+        audio_play(&g->audio, "DS2", VOLUME_FULL);
+        return;
+    }
+    t->mistakes = 0;
+    name_of(g, "Z%dDLS2", name, sizeof name);
+    task_speak(g, t, name, "DLS2");
+}
+
+void task_remind(Game *g, Task *t)
+{
+    char name[16];
+    if (t->phase != COUNT) return;
+    if (t->mode_a && t->seconds >= SECOND_REMINDER) {
+        name_of(g, "Z%dDLS2", name, sizeof name);
+        task_speak(g, t, name, "DLS2");
+        t->seconds = 0;
+    } else if (t->seconds == FIRST_REMINDER) {
+        name_of(g, "Z%dDLS1", name, sizeof name);
+        task_speak(g, t, name, "DLS1");
+        if (!t->mode_a) t->seconds = 0;
+    }
 }
 
 void task_describe(const Task *t, char *out, size_t size)

@@ -148,6 +148,15 @@ static Uint16 blend(unsigned under, unsigned over, unsigned alpha)
     return (Uint16)(r >> 3 << 11 | g >> 2 << 5 | b >> 3);
 }
 
+/* The same with both pixels taken for RGB555, a fault in one of the original's routines. */
+static Uint16 blend_shifted(unsigned under, unsigned over, unsigned alpha)
+{
+    unsigned r = mix(under >> 10 & 31, over >> 10 & 31, alpha);
+    unsigned g = mix(under >> 5 & 31, over >> 5 & 31, alpha);
+    unsigned b = mix(under & 31, over & 31, alpha);
+    return (Uint16)(r >> 3 << 11 | g >> 2 << 5 | b >> 3);
+}
+
 /* Walk over checked rows: draw them, put the background back where they have pixels, or, with a layer,
  * record them there instead. */
 static void paint(const Sprite *s, const SpriteFrame *f, const Uint8 *p, const SpriteTarget *t,
@@ -173,13 +182,19 @@ static void paint(const Sprite *s, const SpriteFrame *f, const Uint8 *p, const S
                     /* ASPR and ACSP store RGB555. The original's conversion (0x45de60) makes the top
                      * bit of blue the lowest bit of green. */
                     if (s->kind != CHUNK_SPRT) over = (over << 1 & 0xFFE0) | (over & 0x1F);
-                    if (layer) {
+                    if (!layer && t->half && alpha) {
+                        unsigned under = t->background[at];
+                        t->pixels[at] = s->kind == CHUNK_SPRT ? (Uint16)(((under & 0xF7DE) + (over & 0xF7DE)) >> 1)
+                                                              : blend(under, over, (unsigned)alpha >> 1);
+                    } else if (layer) {
                         layer->pixels[at] = (Uint16)over;
                         layer->weight[at] = (Uint8)alpha;
                     } else {
                         t->pixels[at] = !alpha         ? t->background[at]
                                         : alpha == 255 ? (Uint16)over
-                                                       : blend(t->background[at], over, (unsigned)alpha);
+                                        : t->shifted_runs && !run.step
+                                            ? blend_shifted(t->background[at], over, (unsigned)alpha)
+                                            : blend(t->background[at], over, (unsigned)alpha);
                     }
                 }
             }

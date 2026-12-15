@@ -3,6 +3,7 @@
 
 #include "engine/game.h"
 
-extern const ScreenClass title_screen, road_screen, z01_screen;
+extern const ScreenClass title_screen, road_screen, tree_screen, upper_tree_screen, clouds_screen, train_screen,
+                         credits_screen, z01_screen;
 
 #endif

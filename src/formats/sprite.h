@@ -31,6 +31,8 @@ typedef struct {
     Uint16 *pixels;
     const Uint16 *background;
     int w, h;
+    bool shifted_runs; /* mix runs of one colour as the original's routine for the clouds does (0x4452c0) */
+    bool half;         /* half the weight, for things already counted (0x45d210) */
 } SpriteTarget;
 
 /* On failure nothing needs freeing and SDL_GetError() has the reason. */

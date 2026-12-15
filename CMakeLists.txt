@@ -45,7 +45,7 @@ add_library(mp123_engine STATIC
   src/engine/audio.c
   src/engine/button.c
   src/engine/game.c
-  src/screens/road.c
+  src/screens/credits.c src/screens/map.c src/screens/train.c
   src/screens/task.c
   src/screens/title.c
   src/screens/z01.c)

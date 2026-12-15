@@ -204,7 +204,7 @@ static Uint64 play_time(Viewer *app)
  * that has run to its end goes back to its first frame. */
 static void animate(Viewer *app, Uint64 time)
 {
-    SpriteTarget t = { app->frame, app->scene, SCREEN_W, SCREEN_H };
+    SpriteTarget t = { app->frame, app->scene, SCREEN_W, SCREEN_H, false, false };
     Sprite *s = &app->sprite;
     bool over = time * SPRITE_FPS / 1000 >= (Uint64)s->count;
     int frame = over ? 0 : sprite_frame_at(s, time, 1000);

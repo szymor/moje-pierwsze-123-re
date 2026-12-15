@@ -8,10 +8,15 @@ void anim_start(Anim *a, int count, double rate, bool loop)
     a->step = (Sint32)SDL_min(rate * 65536 / GAME_FPS, 65536);
 }
 
-void anim_stop_at(Anim *a, int frame)
+void anim_go_to(Anim *a, int frame)
 {
     a->frame = SDL_clamp(frame, 0, SDL_max(a->count - 1, 0));
     a->position = a->frame << 16;
+}
+
+void anim_stop_at(Anim *a, int frame)
+{
+    anim_go_to(a, frame);
     a->step = 0;
 }
 

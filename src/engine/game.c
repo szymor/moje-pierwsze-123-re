@@ -10,7 +10,12 @@ static const ScreenClass *class_of(int screen)
 {
     switch (screen) {
     case SCREEN_TITLE: return &title_screen;
+    case SCREEN_TRAIN: return &train_screen;
     case SCREEN_ROAD: return &road_screen;
+    case SCREEN_TREE: return &tree_screen;
+    case SCREEN_UPPER_TREE: return &upper_tree_screen;
+    case SCREEN_CLOUDS: return &clouds_screen;
+    case SCREEN_CREDITS: return &credits_screen;
     case SCREEN_TASK: return &z01_screen;
     default: return NULL;
     }
@@ -111,18 +116,18 @@ static void compose(Game *g, Uint16 *out)
 {
     size_t bytes = sizeof g->scene;
     if (g->redraw) {
-        SpriteTarget still = { g->scene, g->background, SCREEN_W, SCREEN_H };
+        SpriteTarget still = { g->scene, g->background, SCREEN_W, SCREEN_H, false, false };
         SDL_memcpy(g->scene, g->background, bytes);
         if (g->class->draw_scene) g->class->draw_scene(g, &still);
     }
-    SpriteTarget t = { out, g->scene, SCREEN_W, SCREEN_H };
+    SpriteTarget t = { out, g->scene, SCREEN_W, SCREEN_H, false, false };
     SDL_memcpy(out, g->scene, bytes);
     for (int i = 0; i < g->button_count; i++) button_draw(&g->buttons[i], &t);
     if (g->class->draw) g->class->draw(g, &t);
 }
 
 /* From the old frame through white to the new one, docs/re/display.md. */
-static void start_dissolve(Game *g)
+void game_dissolve(Game *g)
 {
     char path[24];
     size_t size;
@@ -180,8 +185,8 @@ static bool enter_screen(Game *g, int screen)
     if (!class_of(screen)) {
         /* Not written yet: behave as if the child had come straight back from there. */
         SDL_Log("screen %d comes with a later milestone", screen);
-        if (screen >= SCREEN_TREE && screen <= SCREEN_CLOUDS) g->settings.menu = SCREEN_TREE;
-        screen = SCREEN_ROAD;
+        g->previous = screen;
+        screen = SDL_clamp(g->settings.menu, SCREEN_TRAIN, SCREEN_CLOUDS);
     }
     g->current = screen;
     const ScreenClass *class = class_of(screen);
@@ -190,7 +195,7 @@ static bool enter_screen(Game *g, int screen)
     g->seconds = 0;
     g->mouse_active = false;
     if (!g->screen || !class->load(g)) return false;
-    start_dissolve(g);
+    game_dissolve(g);
     return true;
 }
 
@@ -203,7 +208,16 @@ static void open_next(Game *g)
     g->quit = true;
 }
 
-static bool is_map(int screen) { return screen >= SCREEN_ROAD && screen <= SCREEN_CLOUDS; }
+int game_packed(const Game *g)
+{
+    int n = 0;
+    while (n < SUITCASE_PLACES && game_is_map(g->suitcase[n].screen) && g->suitcase[n].task >= 1 &&
+           g->suitcase[n].task <= TASKS)
+        n++;
+    return n;
+}
+
+bool game_is_map(int screen) { return screen >= SCREEN_ROAD && screen <= SCREEN_CLOUDS; }
 
 static void handle_commands(Game *g)
 {
@@ -216,7 +230,7 @@ static void handle_commands(Game *g)
             continue;
         }
         g->next = g->class->command ? g->class->command(g, command) : 0;
-        if (g->next && !is_map(g->next)) audio_music_stop(&g->audio);
+        if (g->next && !game_is_map(g->next)) audio_music_stop(&g->audio);
     }
 }
 
@@ -315,7 +329,8 @@ static void write_words(Game *g, const char *name, const Sint32 *in, size_t coun
     SDL_free(path);
 }
 
-enum { SETTINGS_WORDS = sizeof(Settings) / sizeof(Sint32) };
+enum { SETTINGS_WORDS = sizeof(Settings) / sizeof(Sint32),
+       SUITCASE_WORDS = SUITCASE_PLACES * (sizeof(Bookmark) / sizeof(Sint32)) };
 
 static bool load_pointer(Game *g, int group, Cursor *out)
 {
@@ -342,6 +357,7 @@ static bool start(Game *g, const GameOptions *o)
     g->settings = (Settings){ .effects = 1, .music = 1, .music_volume = 95, .button_volume = 90 };
     read_words(g, "MP123.CFG", (Sint32 *)&g->settings, SETTINGS_WORDS);
     read_words(g, "ZADANIA.CFG", g->progress, TASKS);
+    read_words(g, "WALIZKA.SET", (Sint32 *)g->suitcase, SUITCASE_WORDS);
     g->settings.menu = SCREEN_TRAIN;
     g->settings.task = 0;
     g->random = o->seed;
@@ -376,6 +392,7 @@ void game_close(Game *g)
     leave_screen(g);
     write_words(g, "MP123.CFG", (const Sint32 *)&g->settings, SETTINGS_WORDS);
     write_words(g, "ZADANIA.CFG", g->progress, TASKS);
+    write_words(g, "WALIZKA.SET", (const Sint32 *)g->suitcase, SUITCASE_WORDS);
     audio_close(&g->audio);
     img_free(&g->mask);
     SDL_free(g->cursor_active.rgba);

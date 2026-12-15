@@ -216,7 +216,8 @@ Rough effort split: M1–M2 ≈ 20 %, M3 ≈ 15 %, M4 ≈ 10 %, **M5 ≈ 40 %** 
 | M2 | Done 2026-12-15: all animations, resources, font and cursors equal in C and Python; the whole menu screen, sprites and tool bar included, and the talking monkey of task 1 equal to the original on every pixel; the viewer plays animations with the sound as clock. `MP123.CFG`, `ZADANIA.CFG` and `WALIZKA.SET` are described ([formats/res.md](formats/res.md)), their readers come with the code that uses them. Exceptions to "parses to its last byte": files with bad sectors ([formats/sprite.md](formats/sprite.md)) |
 | M3 | Done 2026-12-15: [re/shell.md](re/shell.md), [re/tasks.md](re/tasks.md), [re/sound.md](re/sound.md), file contents in [formats/res.md](formats/res.md). Navigation, suitcase, train, credits and saving checked against the running original; what was only read from the code is listed in [re/oracle.md](re/oracle.md) |
 | M4 | Done 2026-12-15: title, road map and task 1 ([tasks/Z01.md](tasks/Z01.md)) play from start to finish in both modes, with saving. Two sessions of the original, 253 shots from the road into task 1 and back, all equal a frame of the port on every pixel, no masks; so do the road's eight stops after coming back from a task ([re/oracle.md](re/oracle.md)). Left out until their milestones: videos (M6), the other screens and the suitcase (M5); the port says so in its log and returns to the road. Sound was compared by name and order only as far as the code goes, not by a trace of the original |
-| M5–M7 | Not started |
+| M5 | In progress 2026-12-15. Done: three more maps, train, suitcase, credits; compared with the original, 56 of 66 shots equal, the others are walking frames, one-pixel arrivals (R12), a train position not replayed, and a stale column at the train's far end (not reproduced). Shared task code in `src/screens/task.c`. Tasks 2 and 3 are traced but not built ([tasks/Z02.md](tasks/Z02.md), [tasks/Z03.md](tasks/Z03.md)); 4–24 to do |
+| M6–M7 | Not started |
 
 ## 5. Testing
 
@@ -264,5 +265,5 @@ As §8, with these specifics:
 
 ## 7. Next steps
 
-1. M5: the other maps, the train, credits and suitcase on the engine of M4, then tasks 2–8, the ones on the road.
+1. M5: build tasks 2 and 3 from their specs, then trace and build 4–8, the ones on the road. Still missing for the shell screens: notes in `docs/re/shell.md` and `docs/formats/sprite.md`, scripts in `tests/scripts`, and a Windows run.
 2. Owner: copy the disc again if possible (R11).
