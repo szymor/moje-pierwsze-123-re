@@ -67,3 +67,23 @@ Held against [shell.md](shell.md) and [tasks.md](tasks.md), by memory values and
   quitting; the contents of all three saved files.
 - Only read, not seen: videos and first-run intro, music and everything audible, finishing a task, reminders, volume.
 - Not working under Wine: Ctrl+S.
+
+## Compared for M4 (2026-12-15)
+
+Method: play the same clicks in both, take shots of the original all the time, log a checksum of every frame of the port
+(script command `record`), and look each shot up in that log. So the frames need not be taken at the same moment, and every
+pixel counts. The number of fruits is chosen in the port with `--seed` (4000 gives 12, 6000 gives 13).
+
+```bash
+python3 -I tools/oracle/match.py frames.txt shots/*.png
+```
+
+| Session | Shots | Result |
+|---|---|---|
+| Road, task 1 in mode B from start to finish | 117 | All equal, the dissolve included |
+| Road, task 1 in mode A, mistakes, hover and pressed buttons, stopping speech, Esc | 136 | All equal |
+| Road, back from each of the tasks 1–8 | 8 | All equal |
+| Road, arriving on foot at stops 2–8 | 7 | 5 equal; stops 3 and 6 scrolled one pixel differently (R12) |
+
+Also seen: the return to the map by itself after the end of a task. Not compared: reminders after 30 and 60 s, buttons 5
+(new number) and 3 on the screen after their speech, and the falling fruits, which are too quick under Wine to catch.

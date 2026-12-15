@@ -42,4 +42,24 @@ cmp out/sprite-c.txt out/sprite-py.txt
 python3 -I tools/mp123fmt.py res-dump extracted >out/res-py.txt
 cmp out/res-c.txt out/res-py.txt
 
+step "scripted play"
+while read -r script screen seed; do
+    build-san/mp123 --data "$iso" --goto "$screen" --seed "$seed" --script "tests/scripts/$script.txt" 2>out/play.log ||
+        { cat out/play.log; exit 1; }
+done <<END
+z01-mode-b 7 9000
+z01-mode-a 10 4000
+road 2 1
+END
+
+step "window, sound and saved files"
+rm -rf out/save && mkdir out/save
+# The time-out ends it with a signal, which closes the window like the user would. The dummy video driver
+# keeps the graphics driver's own leaks out of the sanitizer's report.
+SDL_VIDEO_DRIVER=dummy SDL_AUDIO_DRIVER=dummy timeout -s INT 5 build-san/mp123 --data "$iso" --goto 10 \
+    --save out/save 2>out/window.log || [ $? -eq 124 ] || { cat out/window.log; exit 1; }
+! grep -q 'ERROR\|runtime error' out/window.log || { cat out/window.log; exit 1; }
+[ "$(od -An -tu4 -N8 out/save/ZADANIA.CFG | tr -s ' ')" = " 1 0" ]
+[ "$(wc -c <out/save/MP123.CFG)" -eq 44 ]
+
 echo passed

@@ -1,0 +1,37 @@
+# Task 1 in mode A: reminders, three mistakes, a new number, Esc.
+until phase=0 step=200
+click 40 40
+until phase=1 step=103
+click 64 455
+expect mode=A
+until phase=2 step=0
+expect buttons=-nn-nn
+click 381 81
+expect step=1
+click 381 81
+click 381 81
+expect sound=DS2
+click 381 81
+expect phase=-1
+until sound=DLS2
+until phase=2 step=1
+# 30 s and 60 s without the mouse.
+until sound=DLS1
+until phase=2 step=1
+until sound=DLS2
+until phase=2 step=1
+# Start this count again.
+click 372 455
+expect step=0
+expect buttons=-nn-nn
+# Hear the instruction, and stop it with a right click.
+click 250 455
+until sound=DZ1L3
+rclick 300 300
+until phase=2 step=0
+click 467 455
+expect phase=0
+until sound=DZ1L1
+escape
+until screen=2
+expect stop=1 walking=0

@@ -19,7 +19,7 @@ const char *vfs_path(const Vfs *vfs, int index);
 Uint8 *vfs_read(Vfs *vfs, const char *path, size_t *size);
 
 /* A file as the game names it: the installed copy under SETUP first, then the disc root.
- * The order is a hypothesis, see risk R8 in the plan. */
+ * The original looks in that order (0x43cc70, 0x4240b0). */
 Uint8 *vfs_read_game(Vfs *vfs, const char *name, size_t *size);
 
 #endif

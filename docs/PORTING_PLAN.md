@@ -215,7 +215,8 @@ Rough effort split: M1–M2 ≈ 20 %, M3 ≈ 15 %, M4 ≈ 10 %, **M5 ≈ 40 %** 
 | M1 | Done 2026-12-15: all 52 pictures equal in C and Python; title screen equal to the original on every pixel, menu background equal outside its sprites ([re/oracle.md](re/oracle.md)). The CI workflow has not run yet: the repository has no remote |
 | M2 | Done 2026-12-15: all animations, resources, font and cursors equal in C and Python; the whole menu screen, sprites and tool bar included, and the talking monkey of task 1 equal to the original on every pixel; the viewer plays animations with the sound as clock. `MP123.CFG`, `ZADANIA.CFG` and `WALIZKA.SET` are described ([formats/res.md](formats/res.md)), their readers come with the code that uses them. Exceptions to "parses to its last byte": files with bad sectors ([formats/sprite.md](formats/sprite.md)) |
 | M3 | Done 2026-12-15: [re/shell.md](re/shell.md), [re/tasks.md](re/tasks.md), [re/sound.md](re/sound.md), file contents in [formats/res.md](formats/res.md). Navigation, suitcase, train, credits and saving checked against the running original; what was only read from the code is listed in [re/oracle.md](re/oracle.md) |
-| M4–M7 | Not started |
+| M4 | Done 2026-12-15: title, road map and task 1 ([tasks/Z01.md](tasks/Z01.md)) play from start to finish in both modes, with saving. Two sessions of the original, 253 shots from the road into task 1 and back, all equal a frame of the port on every pixel, no masks; so do the road's eight stops after coming back from a task ([re/oracle.md](re/oracle.md)). Left out until their milestones: videos (M6), the other screens and the suitcase (M5); the port says so in its log and returns to the road. Sound was compared by name and order only as far as the code goes, not by a trace of the original |
+| M5–M7 | Not started |
 
 ## 5. Testing
 
@@ -244,16 +245,24 @@ As §8, with these specifics:
 | R3 | ~~555 vs 565 handling, and 8-bit `SETUP\IMG` palettes.~~ **Closed in M1:** 565; the 8-bit files are masks without a palette. | Confirm from code which format the art is stored in; compare decoded pixels against oracle screenshots taken in a 16-bit mode. |
 | R4 | `WSTEP.AVI` is Indeo 3 — needs FFmpeg (LGPL) or a custom decoder; licence/packaging implications. | Owner decision (§0). libavcodec dynamic, built LGPL-only with just the three decoders, is the cheapest. |
 | R5 | ~~Window/full-screen and the Win95 menu bar.~~ **Closed in M3:** always full screen, the menu bar is never shown and its commands have no code. | Any window, menu or music switch in the port is a port addition. |
-| R6 | ~~Concurrent sound channels and their priorities.~~ **Closed in M3:** music plus one slot for everything else, DirectSound only ([re/sound.md](re/sound.md)). Read from the code, not heard. | Compare event traces in M4. |
+| R6 | ~~Concurrent sound channels and their priorities.~~ **Closed in M3:** music plus one slot for everything else, DirectSound only ([re/sound.md](re/sound.md)). Read from the code, not heard. | Compare event traces of the original (`WINEDEBUG=+dsound`) with the port's in M5. |
 | R7 | ~~Where runtime text is drawn with `RASTERFONT`.~~ **Closed in M3:** nowhere, its code is dead. | |
-| R12 | Some movements of the original go by drawn frame, not by time: the train, blinking buttons, the dissolve. Their speed on a PC of 1997 is not known. | Choose a rate in M4 (proposal: 60 per second, the display's usual refresh) and record it here. |
-| R13 | Defects of the original that depend on the machine: a frozen map when drawing is too fast, and the way back from the train when no window was pointed at ([re/shell.md](re/shell.md)). | Proposal: do not reproduce; from the train go back to the last map. Record in M4. |
+| R12 | ~~Some movements of the original go by drawn frame, not by time.~~ **Decided in M4:** the port draws 60 times a second, and everything that the original does per drawing happens at that rate (blinking, falling, the dissolve, later the train). | The speed on a PC of 1997 stays unknown. Where the map stops scrolling on arrival depends on the rate too, by one pixel at stops 3 and 6. |
+| R13 | ~~Defects of the original that depend on the machine.~~ **Decided in M4:** not reproduced. The map cannot freeze, 15 fruits in task 1 (one chance in 32768, reads past a table) become 14, and from the train the way back goes to the last map (M5). | |
 | R8 | ~~Lookup order between installed `SETUP\` files and the CD.~~ **Closed in M2:** the installed copy wins (0x43cc70, 0x4240b0). | The three differing pairs are read errors in the root copies; the installed ones are sound. |
 | R11 | Our disc image has bad sectors. Three animations that the game uses are damaged without a second copy; damage in WAV files would go unnoticed. | Make a new copy of the disc and compare ([formats/sprite.md](formats/sprite.md)). Until then damaged frames are left out. |
 | R9 | Wine artefacts with DirectDraw 16-bit and MCIWnd. Known ones and their workarounds: [re/oracle.md](re/oracle.md). Videos cannot be compared under Wine. | Second oracle (Win98 in an emulator) for disputed screens; record Wine-only effects. |
 | R10 | Legal: content stays with the rights holders; RE for interoperability is the owner's call. | Never commit assets, shots, extracted data or the Ghidra database (§1, §9). |
 
+### Port additions
+
+| Addition | Off by default |
+|---|---|
+| F11: window or full screen. The port starts in a window, the original is always full screen | No |
+| F10: smooth scaling | Yes |
+| `--goto`, `--seed`, `--script`, `--no-save`, `--view` | Yes |
+
 ## 7. Next steps
 
-1. M4: engine with intro, road map and task 1; first trace task 1 (0x454f10, phases 0–3 from 0x455830).
+1. M5: the other maps, the train, credits and suitcase on the engine of M4, then tasks 2–8, the ones on the road.
 2. Owner: copy the disc again if possible (R11).

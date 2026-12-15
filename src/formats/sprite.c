@@ -148,37 +148,86 @@ static Uint16 blend(unsigned under, unsigned over, unsigned alpha)
     return (Uint16)(r >> 3 << 11 | g >> 2 << 5 | b >> 3);
 }
 
-/* Draw checked rows, or put the background back where they have pixels. */
-static void paint(const Sprite *s, const SpriteFrame *f, const Uint8 *p, const SpriteTarget *t, int at_x, int at_y,
-                  bool erase)
+/* Walk over checked rows: draw them, put the background back where they have pixels, or, with a layer,
+ * record them there instead. */
+static void paint(const Sprite *s, const SpriteFrame *f, const Uint8 *p, const SpriteTarget *t,
+                  const SpriteLayer *layer, int at_x, int at_y, bool erase)
 {
     if (!f->size) return;
+    int w = layer ? layer->w : t->w, h = layer ? layer->h : t->h;
     Sint64 y = (Sint64)at_y + f->y;
     for (int row = 0; row < f->h; row++, y++) {
         int n = rd16(p);
         const Uint8 *q = p + 6, *end = p + (n ? n : 2);
-        if (n && y >= 0 && y < t->h) {
-            Uint16 *screen = t->pixels + y * t->w;
-            const Uint16 *under = t->background + y * t->w;
+        if (n && y >= 0 && y < h) {
+            size_t line = (size_t)y * (size_t)w;
             Sint64 x = (Sint64)at_x + f->x + rd16(p + 2) / 2;
             Run run;
             for (int left = rd16(p + 4) / 2; left; left -= run.count, x += run.count) {
                 if (!next_run(s->kind, &q, end, left, &run)) return; /* cannot happen: checked before */
                 if (run.skip) continue;
-                for (Sint64 i = SDL_max(0, -x); i < run.count && x + i < t->w; i++) {
-                    Uint16 value = under[x + i];
-                    if (run.alpha && !erase) {
-                        unsigned over = rd16(run.pixels + i * run.step);
-                        /* ASPR and ACSP store RGB555. The original's conversion (0x45de60) makes the top
-                         * bit of blue the lowest bit of green. */
-                        if (s->kind != CHUNK_SPRT) over = (over << 1 & 0xFFE0) | (over & 0x1F);
-                        value = run.alpha == 255 ? (Uint16)over : blend(value, over, (unsigned)run.alpha);
+                int alpha = erase ? 0 : run.alpha;
+                for (Sint64 i = SDL_max(0, -x); i < run.count && x + i < w; i++) {
+                    size_t at = line + (size_t)(x + i);
+                    unsigned over = alpha ? rd16(run.pixels + i * run.step) : 0;
+                    /* ASPR and ACSP store RGB555. The original's conversion (0x45de60) makes the top
+                     * bit of blue the lowest bit of green. */
+                    if (s->kind != CHUNK_SPRT) over = (over << 1 & 0xFFE0) | (over & 0x1F);
+                    if (layer) {
+                        layer->pixels[at] = (Uint16)over;
+                        layer->weight[at] = (Uint8)alpha;
+                    } else {
+                        t->pixels[at] = !alpha         ? t->background[at]
+                                        : alpha == 255 ? (Uint16)over
+                                                       : blend(t->background[at], over, (unsigned)alpha);
                     }
-                    screen[x + i] = value;
                 }
             }
         }
         p = end;
+    }
+}
+
+bool sprite_draw(Sprite *s, int frame, const SpriteTarget *t, int x, int y)
+{
+    const Uint8 *rows;
+    size_t size;
+    if (!sprite_rows(s, frame, &rows, &size)) return false;
+    paint(s, &s->frames[frame], rows, t, NULL, x, y, false);
+    return true;
+}
+
+void sprite_layer_clear(Sprite *s, const SpriteLayer *layer)
+{
+    SDL_memset(layer->weight, 0, (size_t)layer->w * (size_t)layer->h);
+    s->shown = -1;
+}
+
+bool sprite_to_layer(Sprite *s, int frame, const SpriteLayer *layer, int x, int y)
+{
+    const Uint8 *rows;
+    size_t size;
+    bool ok = true;
+    if (frame < 0 || frame >= s->count) return SDL_SetError("no such frame");
+    if (frame == s->shown) return true;
+    int first = frame;
+    if (s->kind != CHUNK_ACSP) sprite_layer_clear(s, layer);
+    else if (frame > s->shown) first = s->shown + 1;
+    else first = 0;
+    for (int i = first; i <= frame; i++) {
+        ok = sprite_rows(s, i, &rows, &size);
+        if (ok) paint(s, &s->frames[i], rows, NULL, layer, x, y, false);
+    }
+    s->shown = frame;
+    return ok;
+}
+
+void sprite_layer_draw(const SpriteLayer *layer, const SpriteTarget *t)
+{
+    size_t n = (size_t)layer->w * (size_t)layer->h;
+    for (size_t i = 0; i < n; i++) {
+        unsigned a = layer->weight[i];
+        if (a) t->pixels[i] = a == 255 ? layer->pixels[i] : blend(t->background[i], layer->pixels[i], a);
     }
 }
 
@@ -192,15 +241,15 @@ bool sprite_show(Sprite *s, int frame, const SpriteTarget *t, int x, int y)
     if (s->kind == CHUNK_ACSP) {
         for (int i = frame < s->shown ? 0 : s->shown + 1; i <= frame; i++) {
             ok = sprite_rows(s, i, &rows, &size);
-            if (ok) paint(s, &s->frames[i], rows, t, x, y, false);
+            if (ok) paint(s, &s->frames[i], rows, t, NULL, x, y, false);
         }
         s->shown = frame;
         return ok;
     }
     if (!sprite_rows(s, frame, &rows, &size)) return false;
     const Uint8 *old;
-    if (s->shown >= 0 && sprite_rows(s, s->shown, &old, &size)) paint(s, &s->frames[s->shown], old, t, x, y, true);
-    paint(s, &s->frames[frame], rows, t, x, y, false);
+    if (s->shown >= 0 && sprite_rows(s, s->shown, &old, &size)) paint(s, &s->frames[s->shown], old, t, NULL, x, y, true);
+    paint(s, &s->frames[frame], rows, t, NULL, x, y, false);
     s->shown = frame;
     return true;
 }

@@ -65,8 +65,8 @@ Red and blue take the top five bits of v, green the top six **[disasm, oracle]**
 - `SEQ\name.SEQ` belongs to `WAV\name.WAV`. The original starts both together and does not adjust one to the
   other (0x43cc70, 0x4240b0); speech is over when both have ended (0x43d2f0). Of the 184 pairs, 90 % have between
   9.1 and 9.8 frames per second of sound.
-- **The port takes the sound position as the clock** while there is sound, so the mouth cannot drift away. This
-  differs from the original only by what its own timing is off.
+- The port does the same: both start in the same step and run on the port's 60 steps per second. If drawing is late, steps are
+  made up for, so the mouth stays with the sound. The viewer uses the sound position as its clock.
 
 ## Which copy is used
 

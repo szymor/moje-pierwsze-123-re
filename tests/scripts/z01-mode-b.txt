@@ -1,0 +1,68 @@
+# Title, road, task 1 in mode B from start to finish, and back. Seed 5 gives 14 fruits.
+expect screen=7
+wait 80
+click 300 300
+until screen=2
+until walking=1
+expect music=JEDEN
+until walking=0
+expect stop=1
+click 360 200
+until screen=10
+until step=102
+until sound=DZ1L1
+until phase=0 step=200
+expect count=14
+expect buttons=--n-nn
+press 130 110
+expect sound=KLIK
+release 130 110
+until phase=-1 step=1
+expect figure=Z01_8A
+until sound=DZ1L2
+until phase=-2 step=1
+expect sound=DLPP1
+until phase=-2 step=2
+expect sound=DLPP2
+until phase=1 step=103
+expect buttons=nn--nn
+# Mode B: the fruits fall and line up.
+click 158 455
+expect phase=2
+until sound=DZ1L3
+until step=200
+until phase=2 step=0
+expect buttons=n-n-nn
+click 25 375
+expect step=1
+expect sound=DLICZ1
+expect buttons=n-nnnn
+# The same one again is a mistake.
+click 25 375
+expect step=1
+expect sound=DS2
+click 67 375
+click 109 375
+click 151 375
+click 193 375
+click 235 375
+click 277 375
+click 319 375
+click 361 375
+expect step=9
+click 403 375
+click 487 375
+click 529 375
+click 571 375
+expect step=13
+click 613 375
+expect phase=3
+until sound=DEND14
+until sound=DS3
+until sound=DLS3
+until phase=999
+expect buttons=----nn
+click 576 455
+until screen=2
+expect stop=1 walking=0
+expect music=JEDEN

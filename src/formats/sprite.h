@@ -45,6 +45,23 @@ bool sprite_rows(Sprite *s, int frame, const Uint8 **rows, size_t *size);
  * before it stays, and the result is false. */
 bool sprite_show(Sprite *s, int frame, const SpriteTarget *t, int x, int y);
 
+/* Draw one whole frame without erasing anything. Not for ACSP, whose frames hold only changes. */
+bool sprite_draw(Sprite *s, int frame, const SpriteTarget *t, int x, int y);
+
+/* What an animation has drawn so far, apart from the scene behind it. Weight 0 shows the scene. */
+typedef struct {
+    Uint16 *pixels;
+    Uint8 *weight;
+    int w, h;
+} SpriteLayer;
+
+/* Bring the layer from s->shown to another frame. Going back draws the earlier frame over the later one,
+ * as the original does. A damaged frame is left out, and the result is false. */
+bool sprite_to_layer(Sprite *s, int frame, const SpriteLayer *layer, int x, int y);
+void sprite_layer_clear(Sprite *s, const SpriteLayer *layer);
+/* Mix the layer with the target's background. The layer must have the target's size. */
+void sprite_layer_draw(const SpriteLayer *layer, const SpriteTarget *t);
+
 /* Frame to show at a moment of the sound that goes with the animation. */
 int sprite_frame_at(const Sprite *s, Uint64 samples, int rate);
 

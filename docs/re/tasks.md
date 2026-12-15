@@ -23,7 +23,7 @@ that speech has ended, the animation has ended, and no full redraw is pending. S
 | 999 | Finished: 30 s later, return to the menu by itself | the task |
 
 Phases 0 and up belong to the task. All buttons are off while −1 and −10 run and get their state back after.
-Blinking counts drawings, so its speed depends on the computer; the port needs a rate (to be measured, M4).
+Blinking counts drawings, so its speed depends on the computer; the port draws 60 times a second (plan, R12).
 
 ## Tool bar
 
@@ -33,7 +33,7 @@ Blinking counts drawings, so its speed depends on the computer; the port needs a
 | 0x15a | +0x5ec | Mode B (+0x600 = 0) | Without them; the 30 s reminder repeats |
 | 0x15b | +0x5f0 | Say the instruction again | `DZ1L1` or `DZ1L3` |
 | 0x15c | +0x5f4 | Start this try again | |
-| 0x15d | +0x5f8 | New numbers | 11 to 15 animals, `rand()·4/32767 + 11` |
+| 0x15d | +0x5f8 | New numbers | 11 to 14 fruits ([Z01](../tasks/Z01.md)) |
 | 0x15e | +0x5fc | Back to the last menu | |
 
 Resources 345–350, recordings `DLPP1`–`DLPP6`. Tasks 9, 10, 18, 19 and 20 do not react to the modes; 21–24 handle

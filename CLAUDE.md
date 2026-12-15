@@ -6,7 +6,7 @@ Read first:
 - `docs/PORTING_GUIDELINES.md`: rules for the whole project. Its "Rules that are not optional" always apply.
 - `docs/PORTING_PLAN.md`: owner decisions, milestones and status, risks.
 - `docs/INVENTORY.md` and `docs/manifest.tsv`: what is on the disc.
-- `docs/formats/`: format specs. `docs/re/`: how the original behaves, and how to run it (`oracle.md`).
+- `docs/formats/`: format specs. `docs/re/`: how the original behaves, and how to run it (`oracle.md`). `docs/tasks/`: the rules of each task.
 
 Hard rules:
 - Never commit or package anything from the disc or derived from it: assets, screenshots, extracted resources,
@@ -24,6 +24,14 @@ cmake -S . -B build -G Ninja && cmake --build build
 
 ```bash
 tools/check "Moje pierwsze 1 2 3.iso"
+```
+
+```bash
+./build/mp123 --data "Moje pierwsze 1 2 3.iso"
+```
+
+```bash
+./build/mp123 --data "Moje pierwsze 1 2 3.iso" --goto 10 --seed 4000 --script tests/scripts/z01-mode-a.txt
 ```
 
 ```bash
@@ -58,6 +66,11 @@ tools/ghidra/setup.sh "Moje pierwsze 1 2 3.iso"
 `rg PATTERN ghidra/export/`.
 
 Layout: `src/vfs/` (the disc), `src/formats/` (one reader per format), `src/tool/` (`mp123tool`, headless),
-`src/player/` (`mp123`, so far only the viewer for pictures and animations), `tests/` (hand-made data only), `tools/mp123fmt.py` (reference
+`src/engine/` (one step per frame, no clock, no window), `src/screens/` (a file per
+screen or task; `task.c` is what tasks share), `src/player/` (`mp123`: window, viewer, script runner),
+`tests/` (hand-made data; `tests/scripts/` play the game and need the disc), `tools/mp123fmt.py` (reference
 reader), `tools/oracle/` (the original under Wine). Every format gets a Python and a C reader whose dumps must be
 identical; add new dumps to `tools/check`.
+
+SDL's `SDL_min`, `SDL_max` and `SDL_clamp` are macros that evaluate their arguments twice: never put a call with side
+effects in them.

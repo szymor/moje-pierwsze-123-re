@@ -1,0 +1,38 @@
+# All eight stops of the road, there and back. An arrow has to be pressed again at every stop.
+until walking=0
+expect stop=1 walking=0 view=
+expect buttons=n-n--nnnn
+press 157 455
+release 157 455
+until stop=2 walking=0
+press 157 455
+release 157 455
+until stop=3 walking=0
+press 157 455
+release 157 455
+until stop=4 walking=0
+press 157 455
+release 157 455
+until stop=5 walking=0
+press 157 455
+release 157 455
+until stop=6 walking=0
+press 157 455
+release 157 455
+until stop=7 walking=0
+press 157 455
+release 157 455
+until stop=8 walking=0
+expect buttons=nnn--nnnn
+press 105 455
+release 105 455
+until walking=1
+expect buttons=--------n
+until stop=7 walking=0
+# Past the end of the road: the tree, or back here until it exists.
+press 157 455
+release 157 455
+until stop=8 walking=0
+press 157 455
+release 157 455
+until dissolve=1

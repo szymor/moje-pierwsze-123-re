@@ -39,13 +39,28 @@ target_link_libraries(mp123_core PUBLIC SDL3::SDL3 PRIVATE mp123_options)
 add_executable(mp123tool src/tool/main.c)
 target_link_libraries(mp123tool PRIVATE mp123_core mp123_options)
 
-add_executable(mp123 WIN32 src/player/main.c)
-target_link_libraries(mp123 PRIVATE mp123_core mp123_options)
+# The game itself: no window, and nothing in it reads a clock.
+add_library(mp123_engine STATIC
+  src/engine/anim.c
+  src/engine/audio.c
+  src/engine/button.c
+  src/engine/game.c
+  src/screens/road.c
+  src/screens/task.c
+  src/screens/title.c
+  src/screens/z01.c)
+target_link_libraries(mp123_engine PUBLIC mp123_core PRIVATE mp123_options)
+
+add_executable(mp123 WIN32 src/player/main.c src/player/script.c src/player/viewer.c src/player/window.c)
+target_link_libraries(mp123 PRIVATE mp123_engine mp123_options)
 
 enable_testing()
 add_executable(test_core tests/test_core.c)
 target_link_libraries(test_core PRIVATE mp123_core mp123_options)
 add_test(NAME core COMMAND test_core)
+add_executable(test_engine tests/test_engine.c)
+target_link_libraries(test_engine PRIVATE mp123_engine mp123_options)
+add_test(NAME engine COMMAND test_engine)
 
 if(MP123_FUZZ)
   add_executable(fuzz_formats tests/fuzz_formats.c)

@@ -15,7 +15,7 @@
 
 ## Files in the program's folder **[disasm]**
 
-Plain memory images without magic or checksum. Their readers come with the code that uses them (M4–M6).
+Plain memory images without magic or checksum. The port reads and writes the first two in `src/engine/game.c`.
 
 | File | Size | Contents |
 |---|---|---|

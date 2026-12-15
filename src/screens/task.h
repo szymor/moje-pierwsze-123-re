@@ -1,0 +1,47 @@
+/* What all tasks share, docs/re/tasks.md. A task's own data starts with a Task. */
+#ifndef MP123_SCREENS_TASK_H
+#define MP123_SCREENS_TASK_H
+
+#include "engine/anim.h"
+#include "engine/game.h"
+
+enum { PHASE_SPEAK = -1, PHASE_INTRODUCE = -2, PHASE_FINISHED = 999 };
+
+enum { COMMAND_MODE_A = 0x159, COMMAND_MODE_B, COMMAND_REPEAT, COMMAND_AGAIN, COMMAND_NEW, COMMAND_BACK };
+
+enum { TASK_BUTTONS = 6, KEEP = -1 };
+
+typedef struct {
+    int phase, step;
+    int count;            /* the number the round is about */
+    bool mode_a;
+    int seconds;          /* since the mouse was last used */
+    int x, y;             /* of the figure */
+
+    Sprite figure;
+    Anim anim;
+    SpriteLayer layer;
+    char name[16];        /* the figure's animation, "" if none */
+
+    int saved_phase, saved_step;
+    char saved_name[16], speak_anim[16], speak_sound[16];
+    ButtonState saved_buttons[TASK_BUTTONS];
+    int blink;
+} Task;
+
+bool task_load(Game *g, Task *t);
+void task_free(Task *t);
+void task_play(Game *g, Task *t, const char *name, bool moving); /* SEQ/name.SEQ for the figure */
+/* Speech and the figure's animation are over, and the picture is up to date (0x43d2f0). */
+bool task_done(const Game *g, const Task *t);
+/* 1 on, 0 off, KEEP as it is. */
+void task_set_buttons(Game *g, int b1, int b2, int b3, int b4, int b5, int b6);
+void task_speak(Game *g, Task *t, const char *anim, const char *sound); /* then go on where it was */
+void task_introduce_modes(Game *g, Task *t);
+bool task_mouse(Game *g, Task *t, MouseCode code, int x, int y);
+void task_second(Game *g, Task *t); /* counts, and goes back to the map after the end */
+void task_draw(Game *g, Task *t, const SpriteTarget *target);
+void task_finish(Game *g, Task *t);
+void task_describe(const Task *t, char *out, size_t size);
+
+#endif
