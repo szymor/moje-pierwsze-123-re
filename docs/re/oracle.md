@@ -13,14 +13,15 @@ mkdir -p shots; tools/oracle/orig.sh shot shots/menu.png
 ```
 
 ```bash
-python3 -I tools/oracle/compare.py shots/menu.png build/mp123tool extracted 'MENUA/DROGA.GFX#0' 'MENUA/DROGA.GFX#1' --mask 0,420,640,60 --mask 31,223,74,120
+python3 -I tools/oracle/compare.py shots/menu.png build/mp123tool extracted 'MENUA/DROGA.GFX#0' 'MENUA/DROGA.GFX#1' MENUA/M100.SEQ:4 --mask 0,420,640,60
 ```
 
 ```bash
 tools/oracle/orig.sh stop
 ```
 
-The menu appears about 20 s after `start`. Works with Wine 11.23. Everything lives in `work/`, and sound goes to a
+The menu appears about 20 s after `start`. Its monkey moves and the tree changes between visits, so another shot
+needs other frames. Works with Wine 11.23. Everything lives in `work/`, and sound goes to a
 silent ALSA device, not to the speakers.
 
 ## What the set-up changes, and why
@@ -42,5 +43,6 @@ Videos can therefore not be compared with this set-up.
 |---|---|---|
 | Title | `IMAGE/338` | All 307,200 pixels equal |
 | Song frame | `IMAGE/391` | Equal outside the 400×300 video area |
-| Menu | `DROGA.GFX#0` + `#1` | Equal outside the sprites (monkey, tool bar) |
+| Menu | `DROGA.GFX#0` + `#1`, `MENUA/M100.SEQ:4`, nine `ANISPRITE` buttons | All 307,200 pixels equal, 9,155 of them blended |
+| Task 1 | `Z01.GFX#0`, `Z01_8K.SEQ` and `DZ1L1.SEQ` at (0, −20) | The talking monkey equals a decoded frame in all 60 shots of the task |
 | Menu, low memory | `DROGA8M.GFX#1` stretched | 304 of 268,800 pixels differ, all in one 17×32 spot (probably a sprite) |

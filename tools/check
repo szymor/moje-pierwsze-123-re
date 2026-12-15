@@ -32,4 +32,14 @@ cmp out/img-c.txt out/img-py.txt
 cmp out/img-c.raw out/img-py.raw
 [ "$(wc -l <out/img-c.txt)" -eq 52 ]
 
+step "animations and resources: C against Python"
+"$tool" sprite-dump "$iso" >out/sprite-c.txt
+python3 -I tools/mp123fmt.py sprite-dump extracted >out/sprite-py.txt
+cmp out/sprite-c.txt out/sprite-py.txt
+# Frames in bad sectors of the disc image, listed in docs/formats/sprite.md.
+[ "$(grep -c ' damaged$' out/sprite-c.txt)" -eq 20 ]
+"$tool" res-dump "$iso" >out/res-c.txt
+python3 -I tools/mp123fmt.py res-dump extracted >out/res-py.txt
+cmp out/res-c.txt out/res-py.txt
+
 echo passed

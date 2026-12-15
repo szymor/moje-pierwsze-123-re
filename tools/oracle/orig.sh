@@ -65,7 +65,7 @@ setup)
     # Use B:, because Wine hands out D: and up to discs mounted on the host.
     ln -sfn "$cd_dir" "$WINEPREFIX/dosdevices/b:"
     timeout 60 wine reg add 'HKLM\Software\Wine\Drives' /v 'b:' /t REG_SZ /d cdrom /f >/dev/null
-    # Plain GDI output for DirectDraw; the OpenGL path shows a black screen under Xvfb.
+    # Plain GDI output for DirectDraw, so that the pixels do not depend on an OpenGL driver.
     timeout 60 wine reg add 'HKCU\Software\Wine\Direct3D' /v renderer /t REG_SZ /d gdi /f >/dev/null
     timeout 60 wine reg add 'HKCU\Software\Wine\Drivers' /v Audio /t REG_SZ /d alsa /f >/dev/null
     # What the installer does: copy SETUP to Program Files.

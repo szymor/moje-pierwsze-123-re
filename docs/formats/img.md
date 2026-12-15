@@ -55,12 +55,6 @@ readers reject anything else, including codes beyond the next free index, which 
 
 ## Bundles (`.GFX`) and animations (`.SEQ`)
 
-A file is a row of chunks without a directory; the code reads them in a fixed order. Chunk kinds: `IMG ` (size
-28 + payload) and the sprites `ASPR`, `ACSP` and `SPRT`. A sprite has a 16-byte header (magic, u32 frames, u32
-width, u32 height) and per frame five u32, the last being the size of the data that follows (0x45a700)
-**[disasm]**. All 31 GFX files and all but two SEQ files end exactly at a chunk end **[data]**:
-
-- `SEQ\Z23_8B.SEQ` is empty.
-- `SEQ\DZ25L4.SEQ` is cut off inside a frame. The EXE does not name it.
-
-The contents of sprite frames are for M2.
+A bundle is a row of chunks without a directory; the code reads them in a fixed order. Chunk kinds: `IMG ` (size
+28 + payload) and the sprites `ASPR`, `ACSP` and `SPRT`. A `SEQ` file is a single sprite. All 31 GFX files end
+exactly at a chunk end **[data]**. Sprites, and the two incomplete SEQ files: [sprite.md](sprite.md).

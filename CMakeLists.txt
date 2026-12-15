@@ -30,6 +30,8 @@ add_library(mp123_core STATIC
   src/formats/chunk.c
   src/formats/img.c
   src/formats/pe.c
+  src/formats/res.c
+  src/formats/sprite.c
   src/vfs/vfs.c)
 target_include_directories(mp123_core PUBLIC src)
 target_link_libraries(mp123_core PUBLIC SDL3::SDL3 PRIVATE mp123_options)

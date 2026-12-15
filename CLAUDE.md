@@ -31,6 +31,10 @@ tools/check "Moje pierwsze 1 2 3.iso"
 ```
 
 ```bash
+./build/mp123 --data "Moje pierwsze 1 2 3.iso" --view SEQ/DZ1L1.SEQ --background ZADANIA/Z01.GFX#0
+```
+
+```bash
 cmake -S . -B build-win -G Ninja -DCMAKE_TOOLCHAIN_FILE=cmake/mingw-w64.cmake && cmake --build build-win
 ```
 
@@ -54,6 +58,6 @@ tools/ghidra/setup.sh "Moje pierwsze 1 2 3.iso"
 `rg PATTERN ghidra/export/`.
 
 Layout: `src/vfs/` (the disc), `src/formats/` (one reader per format), `src/tool/` (`mp123tool`, headless),
-`src/player/` (`mp123`, so far only the viewer), `tests/` (hand-made data only), `tools/mp123fmt.py` (reference
+`src/player/` (`mp123`, so far only the viewer for pictures and animations), `tests/` (hand-made data only), `tools/mp123fmt.py` (reference
 reader), `tools/oracle/` (the original under Wine). Every format gets a Python and a C reader whose dumps must be
 identical; add new dumps to `tools/check`.

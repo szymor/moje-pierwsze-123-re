@@ -4,6 +4,8 @@
 #include "formats/chunk.h"
 #include "formats/img.h"
 #include "formats/pe.h"
+#include "formats/res.h"
+#include "formats/sprite.h"
 
 int LLVMFuzzerTestOneInput(const Uint8 *data, size_t size);
 
@@ -14,6 +16,17 @@ int LLVMFuzzerTestOneInput(const Uint8 *data, size_t size)
     Img img;
     while (chunk_next(data, size, &offset, &chunk))
         if (chunk.kind == CHUNK_IMG && img_load(&img, chunk.data, chunk.size)) img_free(&img);
+    static Uint16 screen[64 * 48], background[64 * 48];
+    SpriteTarget target = { screen, background, 64, 48 };
+    Sprite sprite;
+    if (sprite_load(&sprite, data, size)) {
+        for (int i = 0; i < sprite.count && i < 50; i++) sprite_show(&sprite, i, &target, -3, -3);
+        sprite_free(&sprite);
+    }
+    Font font;
+    font_load(&font, data, size);
+    Cursor cursor;
+    if (cursor_load(&cursor, data, size)) SDL_free(cursor.rgba);
     int count;
     SDL_free(pe_resources(data, size, &count));
     return 0;

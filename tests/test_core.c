@@ -6,6 +6,8 @@
 #include "formats/chunk.h"
 #include "formats/img.h"
 #include "formats/pe.h"
+#include "formats/res.h"
+#include "formats/sprite.h"
 #include "vfs/vfs.h"
 
 static int failures;
@@ -102,6 +104,135 @@ static void test_chunks(void)
     CHECK(!chunk_next(data, size, &offset, &c) && offset == 4);
 }
 
+static void put16s(Uint8 *p, const Uint16 *v, int n)
+{
+    for (int i = 0; i < n; i++) {
+        p[2 * i] = (Uint8)v[i];
+        p[2 * i + 1] = (Uint8)(v[i] >> 8);
+    }
+}
+
+/* A sprite whose frames are one row each, at x = 1, y = 0. */
+static size_t make_sprite(Uint8 *p, const char *magic, const Uint16 *const *rows, int frames)
+{
+    size_t o = 16;
+    SDL_memset(p, 0, 16);
+    SDL_memcpy(p, magic, 4);
+    put32(p + 4, (Uint32)frames);
+    put32(p + 8, 8);
+    put32(p + 12, 1);
+    for (int i = 0; i < frames; i++) {
+        Uint32 size = rows[i][0];
+        const Uint32 head[] = { 1, 0, 8, 1, size };
+        for (int k = 0; k < 5; k++) put32(p + o + 4 * k, head[k]);
+        put16s(p + o + 20, rows[i], (int)size / 2);
+        o += 20 + size;
+    }
+    return o;
+}
+
+static void test_sprites(void)
+{
+    enum { W = 8 };
+    Uint16 screen[W], back[W];
+    for (int i = 0; i < W; i++) screen[i] = back[i] = 0x1111;
+    SpriteTarget t = { screen, back, W, 1 };
+    Uint8 data[256];
+    Sprite s;
+
+    /* Two skipped pixels, a literal, a run of two, and one pixel at half weight. 0x7FFF is white in 555. */
+    static const Uint16 first[] = { 26, 0, 12, 0x0002, 0xFF01, 0x7C10, 0, 0xFF02, 0x7FFF, 0x7F01, 0x7FFF, 0, 0 };
+    static const Uint16 one[] = { 22, 0, 12, 0x0002, 0xFF01, 0x7C10, 0, 0xFF02, 0x7FFF, 0x7F01, 0x7FFF };
+    static const Uint16 two[] = { 10, 0, 2, 0xFF01, 0x0001 };
+    const Uint16 *rows[] = { one, two };
+    size_t size = make_sprite(data, "ASPR", rows, 2);
+    CHECK(sprite_load(&s, data, size) && s.count == 2 && s.kind == CHUNK_ASPR);
+    CHECK(sprite_show(&s, 0, &t, 0, 0));
+    CHECK(screen[2] == 0x1111 && screen[3] == 0xF830); /* the top bit of blue lands in green too */
+    CHECK(screen[4] == 0xFFFF && screen[5] == 0xFFFF);
+    /* red (2*8*128 + 31*8*127)/255 = 131, green (4*8*128 + 31*8*127)/255 = 139, blue (17*8*128 + ...)/255 = 191 */
+    CHECK(screen[6] == (131 >> 3 << 11 | 139 >> 2 << 5 | 191 >> 3));
+    CHECK(sprite_show(&s, 1, &t, 0, 0) && screen[1] == 1 && screen[3] == 0x1111 && screen[6] == 0x1111);
+    CHECK(sprite_show(&s, 0, &t, -4, 0) && screen[0] == 0xFFFF); /* clipped at the left */
+    CHECK(sprite_show(&s, 1, &t, 100, 0) && sprite_show(&s, 0, &t, 0, -5));
+    CHECK(!sprite_show(&s, 2, &t, 0, 0));
+    CHECK(sprite_frame_at(&s, 22050 / 9 + 1, 22050) == 1 && sprite_frame_at(&s, 2000, 22050) == 0);
+    CHECK(sprite_frame_at(&s, 1000000, 22050) == 1);
+    sprite_free(&s);
+
+    const Uint16 *damaged[] = { first }; /* the row is longer than its runs */
+    size = make_sprite(data, "ASPR", damaged, 1);
+    CHECK(sprite_load(&s, data, size) && !sprite_show(&s, 0, &t, 0, 0) && s.shown == -1);
+    sprite_free(&s);
+
+    static const Uint16 zero[] = { 10, 0, 4, 0, 0 }; /* a run of no pixels must not hang */
+    const Uint16 *stuck[] = { zero };
+    size = make_sprite(data, "ASPR", stuck, 1);
+    CHECK(sprite_load(&s, data, size) && !sprite_show(&s, 0, &t, 0, 0));
+    sprite_free(&s);
+
+    /* SPRT: two literals, a run of two, one pixel of background. 565, full weight. */
+    static const Uint16 plain[] = { 20, 2, 10, 0x8002, 0x0102, 0x0304, 2, 0xABCD, 0, 1 };
+    const Uint16 *sprt[] = { plain };
+    size = make_sprite(data, "SPRT", sprt, 1);
+    for (int i = 0; i < W; i++) screen[i] = 0x2222;
+    CHECK(sprite_load(&s, data, size) && sprite_show(&s, 0, &t, 0, 0));
+    CHECK(screen[1] == 0x2222 && screen[2] == 0x0102 && screen[3] == 0x0304 && screen[4] == 0xABCD &&
+          screen[5] == 0xABCD && screen[6] == 0x1111 && screen[7] == 0x2222);
+    sprite_free(&s);
+
+    CHECK(sprite_load(&s, data, size - 1) && s.count == 0 && s.declared == 1); /* cut off */
+    sprite_free(&s);
+    CHECK(!sprite_load(&s, data, 15));
+
+    /* ACSP: frame 0 sets pixels 1-2, frame 1 changes only pixel 1 back to the background. */
+    static const Uint16 full[] = { 10, 0, 4, 0xFF02, 1, 2 }, delta[] = { 10, 0, 2, 0, 1 };
+    const struct { const Uint16 *v; int n; } in[] = { { full, 6 }, { delta, 5 } };
+    size_t o = 16;
+    SDL_memset(data, 0, sizeof data);
+    SDL_memcpy(data, "ACSP", 4);
+    data[4] = 2;
+    for (int i = 0; i < 2; i++) {
+        int codes[32] = { 256 }, n = 1;
+        Uint8 raw[16];
+        put16s(raw, in[i].v, in[i].n);
+        raw[0] = (Uint8)(2 * in[i].n);
+        for (int k = 0; k < 2 * in[i].n; k++) codes[n++] = raw[k];
+        Uint32 packed = (Uint32)pack9(codes, n, data + o + 32);
+        const Uint32 head[] = { 1, 0, 8, 1, packed + 12, (Uint32)(2 * in[i].n), packed, (Uint32)n };
+        for (int k = 0; k < 8; k++) put32(data + o + 4 * k, head[k]);
+        o += 32 + packed;
+    }
+    for (int i = 0; i < W; i++) screen[i] = 0x1111;
+    CHECK(sprite_load(&s, data, o) && sprite_show(&s, 1, &t, 0, 0)); /* frame 0 is drawn on the way */
+    CHECK(screen[1] == 0x1111 && screen[2] == 2 && screen[3] == 0x1111);
+    CHECK(sprite_show(&s, 0, &t, 0, 0) && screen[1] == 1 && screen[2] == 2);
+    sprite_free(&s);
+}
+
+static void test_resources(void)
+{
+    Uint8 font[10 + 4] = "FONT\2\0A\0\2\0\1\2\3";
+    Font f;
+    CHECK(font_load(&f, font, sizeof font) && f.height == 2 && f.first == 'A' && f.count == 2 && f.rows[2] == 3);
+    CHECK(!font_load(&f, font, sizeof font - 1));
+
+    /* 2x1 cursor, 1 bit per pixel: the left pixel is white, the right one transparent. */
+    Uint8 data[44 + 8 + 8] = { 1, 0, 2, 0, 40 };
+    put32(data + 8, 2);
+    put32(data + 12, 2);
+    data[16] = data[18] = 1;
+    SDL_memset(data + 48, 255, 3);
+    data[52] = 0x80;
+    data[56] = 0x40;
+    static const Uint8 want[] = { 255, 255, 255, 255, 0, 0, 0, 0 };
+    Cursor c;
+    CHECK(cursor_load(&c, data, sizeof data) && c.hot_x == 1 && c.hot_y == 2 && c.w == 2 && c.h == 1);
+    CHECK(SDL_memcmp(c.rgba, want, sizeof want) == 0);
+    SDL_free(c.rgba);
+    CHECK(!cursor_load(&c, data, sizeof data - 1));
+}
+
 static void dir_record(Uint8 *p, const char *name, int chars, Uint32 sector, Uint32 size, bool directory)
 {
     p[0] = (Uint8)((33 + chars + 1) & ~1);
@@ -162,6 +293,8 @@ int main(void)
     test_img();
     test_chunks();
     test_iso();
+    test_sprites();
+    test_resources();
     int count;
     CHECK(!pe_resources((const Uint8 *)"MZ", 2, &count));
     if (!failures) puts("core tests passed");

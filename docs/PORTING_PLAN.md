@@ -1,6 +1,6 @@
 # Porting plan: *Moje pierwsze 1 2 3* (Zabawy Matematyczne / Klasa 123)
 
-*Status: accepted 2026-12-15 with the defaults in §0; M0 and M1 done, see §4. First written 2026-12-09, based on a
+*Status: accepted 2026-12-15 with the defaults in §0; M0 to M2 done, see §4. First written 2026-12-09, based on a
 first inventory of the disc image and a static look at the main EXE (headers, imports, resources, strings).
 What has been traced and observed since is in `docs/formats/` and `docs/re/`. Follows
 [PORTING_GUIDELINES.md](PORTING_GUIDELINES.md) (version 2026-11-28); section
@@ -77,8 +77,7 @@ All little-endian. Every count below is from a full scan of the extracted disc.
 | Format | Where | Observations so far |
 |---|---|---|
 | `IMG ` | 52 pictures: 13 stand-alone, 36 in GFX bundles, 3 EXE `IMAGE` resources | **Solved, see [formats/img.md](formats/img.md).** LZW or RLE. The 8-bit files in `SETUP\IMG` are dissolve masks, not pictures. |
-| `ASPR` (*AniSprite*) | 100 files, 33 `ANISPRITE` EXE resources, inside GFX | Header: magic, u32 frame count, u32 w, u32 h, then position/bounds; frames are 16-bit run-length scanlines (`count, colour` pairs visible). Transparent sprite animation. |
-| `ACSP` | 596 `.SEQ` files (one more, `SEQ\Z23_8B.SEQ`, is **empty** on the disc) | Header: magic, u32 frames, u32 w=640, u32 h=480, u32 x, u32 y, u32 w, u32 h. Per frame: a rectangle (x, y, w, h) and a chunk header (chunk size, unpacked size, packed size, …) followed by the same LZ-like bitstream as IMG 0x33. Full-screen delta/dirty-rect animation **[hyp]**. |
+| `ASPR`, `ACSP`, `SPRT` | 100 + 596 `.SEQ` files (one more, `SEQ\Z23_8B.SEQ`, is **empty**), 33 `ANISPRITE` EXE resources, inside GFX | **Solved, see [formats/sprite.md](formats/sprite.md).** Run-length rows with transparency and weights; `ACSP` is LZW-packed and holds only changes between frames. |
 | `GFX` | 31 files | Concatenation of `IMG `, `ASPR`, `ACSP` and `SPRT` chunks with **no directory or names**; the EXE reads them in a fixed order **[disasm]**. All 31 walk to the last byte. Names like `Z05_10b`, `Z5DLS4` in the EXE are WAV/SEQ names, not GFX entries. |
 | WAV | 623 files | All RIFF PCM 16-bit mono, 22 050 Hz (one at 32 000 Hz). SDL loads them directly. |
 | AVI | 3 | `LOGO`: MS Video 1 (CRAM) 400×300 15 fps, 555 RGB + PCM 44.1 kHz. `PIOSENKA`: Cinepak 400×300 15 fps + PCM 22 kHz. `WSTEP`: **Indeo 3** 640×480 9 fps + 8-bit PCM 22 kHz. Played by `MCIWndCreateA` **[strings]**. |
@@ -214,7 +213,8 @@ Rough effort split: M1–M2 ≈ 20 %, M3 ≈ 15 %, M4 ≈ 10 %, **M5 ≈ 40 %** 
 |---|---|
 | M0 | Done 2026-12-15: manifest, classification, Ghidra project script, notes ([INVENTORY.md](INVENTORY.md)) |
 | M1 | Done 2026-12-15: all 52 pictures equal in C and Python; title screen equal to the original on every pixel, menu background equal outside its sprites ([re/oracle.md](re/oracle.md)). The CI workflow has not run yet: the repository has no remote |
-| M2–M7 | Not started |
+| M2 | Done 2026-12-15: all animations, resources, font and cursors equal in C and Python; the whole menu screen, sprites and tool bar included, and the talking monkey of task 1 equal to the original on every pixel; the viewer plays animations with the sound as clock. `MP123.CFG`, `ZADANIA.CFG` and `WALIZKA.SET` are described ([formats/res.md](formats/res.md)), their readers come with the code that uses them. Exceptions to "parses to its last byte": files with bad sectors ([formats/sprite.md](formats/sprite.md)) |
+| M3–M7 | Not started |
 
 ## 5. Testing
 
@@ -245,11 +245,12 @@ As §8, with these specifics:
 | R5 | Window/full-screen and the Win95 menu bar: what exactly is visible in windowed mode, and does full-screen change resolution? | Trace window creation and `SetMenu`/`SetWindowPos`; reproduce the client area only; record the menu-bar decision. |
 | R6 | Concurrent sound channels and their priorities (DirectSound + waveOut + sndPlaySound). | Trace the sound module in M3; Wine traces. |
 | R7 | Where runtime text is drawn with `RASTERFONT` (and in which codepage). | The EXE imports nothing from GDI32 and no `DrawText` **[imports]**, so `RASTERFONT` is the only text path seen so far. Find its xrefs in M3. |
-| R8 | Lookup order between installed `SETUP\` files and the CD (duplicates like `SETUP\SEQ\DZ1L1.SEQ` vs `SEQ\DZ1L1.SEQ`). | Compared: 261 files exist in both places, 258 are identical. `DZ3L1`, `DZ5L1` and `DZ16L1.SEQ` have equal sizes but 52–88 scattered bytes differ, so one copy may be damaged: decode both in M2. Still to do: trace path building. |
+| R8 | ~~Lookup order between installed `SETUP\` files and the CD.~~ **Closed in M2:** the installed copy wins (0x43cc70, 0x4240b0). | The three differing pairs are read errors in the root copies; the installed ones are sound. |
+| R11 | Our disc image has bad sectors. Three animations that the game uses are damaged without a second copy; damage in WAV files would go unnoticed. | Make a new copy of the disc and compare ([formats/sprite.md](formats/sprite.md)). Until then damaged frames are left out. |
 | R9 | Wine artefacts with DirectDraw 16-bit and MCIWnd. Known ones and their workarounds: [re/oracle.md](re/oracle.md). Videos cannot be compared under Wine. | Second oracle (Win98 in an emulator) for disputed screens; record Wine-only effects. |
 | R10 | Legal: content stays with the rights holders; RE for interoperability is the owner's call. | Never commit assets, shots, extracted data or the Ghidra database (§1, §9). |
 
 ## 7. Next steps
 
-1. M2: frame contents of `ASPR`, `ACSP` and `SPRT`; first check is the menu's monkey and tool bar against the original.
-2. M2: compare the two copies of `DZ3L1`, `DZ5L1` and `DZ16L1.SEQ` (R8).
+1. M3: static analysis of the shell, starting with the main loop, the screens and how a task begins and ends.
+2. Owner: copy the disc again if possible (R11).
