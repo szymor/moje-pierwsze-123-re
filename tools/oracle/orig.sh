@@ -7,6 +7,7 @@
 #   tools/oracle/orig.sh move X Y          move the pointer, in game coordinates
 #   tools/oracle/orig.sh click X Y         left click
 #   tools/oracle/orig.sh key KEYS...       send keys, xdotool syntax
+#   tools/oracle/orig.sh peek ADDRESS:N..  print N 32-bit words of its memory, see peek.c
 #   tools/oracle/orig.sh stop              end the game, its Wine server and its Xvfb
 #
 # Environment: ORIG_DISPLAY (default :78), ORIG_DEPTH (default 24), ORIG_LOW_MEMORY,
@@ -79,6 +80,13 @@ setup)
     if [ -z "${ORIG_LOW_MEMORY:-}" ]; then
         printf '\1' | dd of="$game/MP123.EXE" bs=1 seek=473816 conv=notrunc status=none
     fi
+    # The game times ten page flips (0x457440). Under Xvfb they can fit in one millisecond; the rate is
+    # then infinite, the animation step 0, and the map waits forever. Time 100 flips instead.
+    for at in $((0x56912)) $((0x56b32)); do
+        printf '\x64' | dd of="$game/MP123.EXE" bs=1 seek=$at conv=notrunc status=none
+    done
+    i686-w64-mingw32-gcc -O1 -o "$work/peek.exe" "$root/tools/oracle/peek.c" ||
+        echo "no 32-bit MinGW: 'peek' will not work"
     echo "prefix ready: $WINEPREFIX"
     ;;
 start)
@@ -91,6 +99,7 @@ shot)  timeout 20 import -window root "${2:?FILE.png}" ;;
 move)  xdotool mousemove "${2:?X}" "${3:?Y}" ;;
 click) xdotool mousemove "${2:?X}" "${3:?Y}" sleep 0.1 click 1 ;;
 key)   shift; xdotool key "$@" ;;
+peek)  shift; timeout 20 wine "$work/peek.exe" "$@" 2>/dev/null | tr -d "\r" ;;
 stop)  stop_all ;;
-*)     sed -n '2,15p' "$0"; exit 2 ;;
+*)     sed -n '2,16p' "$0"; exit 2 ;;
 esac

@@ -55,4 +55,4 @@ Result on 2026-12-15: 1396 functions, 488 of them link thunks that Ghidra resolv
 | `FUN_00444310`, `FUN_004443d0` | Name `walizka.set` |
 | `FUN_0045e2c0`, `FUN_0045e310` | Name `zadania.cfg` |
 | `FUN_0043dcb0`, `FUN_004632c0` | Name the `RasterFont` resource type |
-| `FUN_00437320` | Names the `X:\NIEBO` files; suspected dead code |
+| `FUN_00437320` | Names the `X:\NIEBO` files; dead code ([re/shell.md](re/shell.md)) |

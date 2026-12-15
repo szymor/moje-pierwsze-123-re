@@ -1,0 +1,53 @@
+# What all tasks share
+
+Labels and addresses as in [shell.md](shell.md). Base class 0x43bd50; load 0x43bea0; draw 0x43c240; mouse 0x43dae0.
+The rules of each task are code of its own and are traced task by task (M4, M5).
+
+## Progress (`ZADANIA.CFG`, 0x475c40, one value per task)
+
+0 never opened, 1 opened (set on loading), 2 finished. No code stores more. Finishing sets 2 and goes to phase 999
+**[disasm]**; 0 → 1 and the saved file **[oracle]**.
+
+## Phase and step
+
+A task is a state machine: phase at +0x38, step at +0x3c, examined on each drawing. Steps wait for 0x43d2f0, which says
+that speech has ended, the animation has ended, and no full redraw is pending. Shared phases, all negative except one:
+
+| Phase | What | Started by |
+|---|---|---|
+| −1 | Speak (animation and WAV), then return to the saved phase and step with the previous animation | 0x43d840 |
+| −10 | The same, without putting the previous animation back | 0x43d610 |
+| −2 | Introduce buttons 1 and 2: each blinks (8 drawings on, 8 off) while its recording plays, then both are on | the task |
+| −20 | Introduce button 3 the same way | the task |
+| −3 | Play a list of 16-byte records: animation, WAV, first frame, last frame; ended by (0, 0, −1, −1) | the task |
+| 999 | Finished: 30 s later, return to the menu by itself | the task |
+
+Phases 0 and up belong to the task. All buttons are off while −1 and −10 run and get their state back after.
+Blinking counts drawings, so its speed depends on the computer; the port needs a rate (to be measured, M4).
+
+## Tool bar
+
+| Command | Offset | In most tasks | In task 1 |
+|---|---|---|---|
+| 0x159 | +0x5e8 | Mode A (+0x600 = 1) | Comments spoken after three mistakes and after 60 s |
+| 0x15a | +0x5ec | Mode B (+0x600 = 0) | Without them; the 30 s reminder repeats |
+| 0x15b | +0x5f0 | Say the instruction again | `DZ1L1` or `DZ1L3` |
+| 0x15c | +0x5f4 | Start this try again | |
+| 0x15d | +0x5f8 | New numbers | 11 to 15 animals, `rand()·4/32767 + 11` |
+| 0x15e | +0x5fc | Back to the last menu | |
+
+Resources 345–350, recordings `DLPP1`–`DLPP6`. Tasks 9, 10, 18, 19 and 20 do not react to the modes; 21–24 handle
+commands their own way (M5). What the modes mean outside task 1 is open **[hyp]**.
+
+## Time and mouse
+
+- One timer, 1 s. It counts at +0x604. In most tasks: at 30 s of the playing phase a first reminder, at 60 s a second one
+  (mode A). Mouse messages set the count to 0. Tasks 7, 12, 13, 20 and 21–24 differ.
+- A **right click stops** the current speech and its animation (except in phase −3), which lets the task go on at once
+  (0x43dae0). Task 2 went from step 102 to 200 that way **[oracle]**.
+- Esc leaves at any time. Command 0x15e and Esc return to the stop the task was opened from **[oracle]**.
+
+## Drawing
+
+The task's picture is 640×480 including the tool bar; the moving figure is one `SEQ` at (+0x2c, +0x30). Figures and
+objects are drawn over the background picture; order per task.

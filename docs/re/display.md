@@ -16,8 +16,8 @@ With `t` starting at 0:
 2. If t ≥ 8, pixels whose mask value equals t − 8 take the new picture (0x40e890).
 3. t += 4. The transition ends when t > 0x107; the pointer is hidden meanwhile.
 
-Mask values are multiples of 4 from 0 to 252, so each pixel is white for two steps. Still open: what calls the
-step and how often (M3).
+Mask values are multiples of 4 from 0 to 252, so each pixel is white for two steps. One step per page flip, 67 in
+all (0x457440) **[disasm]**: about a second at 60 Hz, faster where flips do not wait for the screen.
 
 ## Menu quality and memory (0x456d00)
 
@@ -33,5 +33,5 @@ more count as too little.** That is an accident of modern machines: the port alw
 ## Start-up (0x42f400, 0x42f5de)
 
 `IMAGE` 390 (plain background) with `LOGO.AVI` at (120, 90), then `IMAGE` 391 (frame) with `PIOSENKA.AVI` at
-(120, 90); `WSTEP.AVI` follows under a condition not traced yet. Each lasts until the player's position reaches its
+(120, 90); `WSTEP.AVI` follows on the first run only ([shell.md](shell.md)). Each lasts until the player's position reaches its
 end **[disasm]**. `IMAGE` 338 is the title picture before the menu **[oracle]**.

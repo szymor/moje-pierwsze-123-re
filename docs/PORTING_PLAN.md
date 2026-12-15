@@ -1,6 +1,6 @@
 # Porting plan: *Moje pierwsze 1 2 3* (Zabawy Matematyczne / Klasa 123)
 
-*Status: accepted 2026-12-15 with the defaults in §0; M0 to M2 done, see §4. First written 2026-12-09, based on a
+*Status: accepted 2026-12-15 with the defaults in §0; M0 to M3 done, see §4. First written 2026-12-09, based on a
 first inventory of the disc image and a static look at the main EXE (headers, imports, resources, strings).
 What has been traced and observed since is in `docs/formats/` and `docs/re/`. Follows
 [PORTING_GUIDELINES.md](PORTING_GUIDELINES.md) (version 2026-11-28); section
@@ -68,7 +68,7 @@ the CD at run time **[hyp from directory structure + installer strings]**.
 
 Dev leftovers in the EXE: `X:\WOJNA\*.SEQ`, `X:\WOJNA\MENU.IMG`, `X:\NIEBO\*.spr`, `layer1.l`, `TLO.IMG`,
 string `Mp123TestMap`, and `SEQ\TEST1..4.SEQ` on the disc **[strings/data]**. Probably dead code from the
-studio's engine or another title; prove unreachable in M2 and list as dropped.
+studio's engine or another title. **Confirmed unreachable in M3 and dropped:** [re/shell.md](re/shell.md).
 
 ### 1.3 File formats (first look) **[data]**
 
@@ -214,7 +214,8 @@ Rough effort split: M1–M2 ≈ 20 %, M3 ≈ 15 %, M4 ≈ 10 %, **M5 ≈ 40 %** 
 | M0 | Done 2026-12-15: manifest, classification, Ghidra project script, notes ([INVENTORY.md](INVENTORY.md)) |
 | M1 | Done 2026-12-15: all 52 pictures equal in C and Python; title screen equal to the original on every pixel, menu background equal outside its sprites ([re/oracle.md](re/oracle.md)). The CI workflow has not run yet: the repository has no remote |
 | M2 | Done 2026-12-15: all animations, resources, font and cursors equal in C and Python; the whole menu screen, sprites and tool bar included, and the talking monkey of task 1 equal to the original on every pixel; the viewer plays animations with the sound as clock. `MP123.CFG`, `ZADANIA.CFG` and `WALIZKA.SET` are described ([formats/res.md](formats/res.md)), their readers come with the code that uses them. Exceptions to "parses to its last byte": files with bad sectors ([formats/sprite.md](formats/sprite.md)) |
-| M3–M7 | Not started |
+| M3 | Done 2026-12-15: [re/shell.md](re/shell.md), [re/tasks.md](re/tasks.md), [re/sound.md](re/sound.md), file contents in [formats/res.md](formats/res.md). Navigation, suitcase, train, credits and saving checked against the running original; what was only read from the code is listed in [re/oracle.md](re/oracle.md) |
+| M4–M7 | Not started |
 
 ## 5. Testing
 
@@ -242,9 +243,11 @@ As §8, with these specifics:
 | R2 | ~~The LZ-like compression is unknown.~~ **Closed in M1:** LZW variant, [formats/img.md](formats/img.md). `ACSP` frames call the same decoder (0x45e180), not decoded yet. | Find the decompressor via xrefs from the magic checks; write it down as a rule set; Python reader first; acceptance = unpacked size matches header for every chunk on the disc. |
 | R3 | ~~555 vs 565 handling, and 8-bit `SETUP\IMG` palettes.~~ **Closed in M1:** 565; the 8-bit files are masks without a palette. | Confirm from code which format the art is stored in; compare decoded pixels against oracle screenshots taken in a 16-bit mode. |
 | R4 | `WSTEP.AVI` is Indeo 3 — needs FFmpeg (LGPL) or a custom decoder; licence/packaging implications. | Owner decision (§0). libavcodec dynamic, built LGPL-only with just the three decoders, is the cheapest. |
-| R5 | Window/full-screen and the Win95 menu bar: what exactly is visible in windowed mode, and does full-screen change resolution? | Trace window creation and `SetMenu`/`SetWindowPos`; reproduce the client area only; record the menu-bar decision. |
-| R6 | Concurrent sound channels and their priorities (DirectSound + waveOut + sndPlaySound). | Trace the sound module in M3; Wine traces. |
-| R7 | Where runtime text is drawn with `RASTERFONT` (and in which codepage). | The EXE imports nothing from GDI32 and no `DrawText` **[imports]**, so `RASTERFONT` is the only text path seen so far. Find its xrefs in M3. |
+| R5 | ~~Window/full-screen and the Win95 menu bar.~~ **Closed in M3:** always full screen, the menu bar is never shown and its commands have no code. | Any window, menu or music switch in the port is a port addition. |
+| R6 | ~~Concurrent sound channels and their priorities.~~ **Closed in M3:** music plus one slot for everything else, DirectSound only ([re/sound.md](re/sound.md)). Read from the code, not heard. | Compare event traces in M4. |
+| R7 | ~~Where runtime text is drawn with `RASTERFONT`.~~ **Closed in M3:** nowhere, its code is dead. | |
+| R12 | Some movements of the original go by drawn frame, not by time: the train, blinking buttons, the dissolve. Their speed on a PC of 1997 is not known. | Choose a rate in M4 (proposal: 60 per second, the display's usual refresh) and record it here. |
+| R13 | Defects of the original that depend on the machine: a frozen map when drawing is too fast, and the way back from the train when no window was pointed at ([re/shell.md](re/shell.md)). | Proposal: do not reproduce; from the train go back to the last map. Record in M4. |
 | R8 | ~~Lookup order between installed `SETUP\` files and the CD.~~ **Closed in M2:** the installed copy wins (0x43cc70, 0x4240b0). | The three differing pairs are read errors in the root copies; the installed ones are sound. |
 | R11 | Our disc image has bad sectors. Three animations that the game uses are damaged without a second copy; damage in WAV files would go unnoticed. | Make a new copy of the disc and compare ([formats/sprite.md](formats/sprite.md)). Until then damaged frames are left out. |
 | R9 | Wine artefacts with DirectDraw 16-bit and MCIWnd. Known ones and their workarounds: [re/oracle.md](re/oracle.md). Videos cannot be compared under Wine. | Second oracle (Win98 in an emulator) for disputed screens; record Wine-only effects. |
@@ -252,5 +255,5 @@ As §8, with these specifics:
 
 ## 7. Next steps
 
-1. M3: static analysis of the shell, starting with the main loop, the screens and how a task begins and ends.
+1. M4: engine with intro, road map and task 1; first trace task 1 (0x454f10, phases 0–3 from 0x455830).
 2. Owner: copy the disc again if possible (R11).

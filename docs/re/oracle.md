@@ -24,6 +24,15 @@ The menu appears about 20 s after `start`. Its monkey moves and the tree changes
 needs other frames. Works with Wine 11.23. Everything lives in `work/`, and sound goes to a
 silent ALSA device, not to the speakers.
 
+`peek` prints 32-bit words of the running game's memory. `*` follows a pointer, `+` adds an offset after it. Current
+screen, then phase and step of a task:
+
+```bash
+tools/oracle/orig.sh peek 472ff0:2 '**474bc0+688+38:2'
+```
+
+Click on a button for at least one frame: the map arrows only act while held.
+
 ## What the set-up changes, and why
 
 Only scratch copies in `work/` are changed, never the image or `extracted/`.
@@ -33,6 +42,7 @@ Only scratch copies in `work/` are changed, never the image or `extracted/`.
 | CD on drive `B:` | The game takes the first CD-ROM drive (0x404170). Wine maps discs mounted on the host to `D:` and up, and replaced our mapping |
 | `renderer=gdi` | DirectDraw without OpenGL, for predictable pixels under Xvfb |
 | All three videos replaced by a one-frame `LOGO.AVI` | The header of `LOGO.AVI` promises 79 frames, the file has 71. Wine reports 79 as the end and stops at 71, so the game waits forever. Wine also cannot open the Cinepak `PIOSENKA.AVI` |
+| The rate is measured over 100 page flips, not 10 (0x457512, 0x457732) | Ten flips under Xvfb can take less than 1 ms; the game then computes an animation step of 0 and the map never reacts ([shell.md](shell.md)) |
 | Byte at 0x4758d8 preset to 1 in the EXE copy | Signed memory comparison, see [display.md](display.md) |
 
 Videos can therefore not be compared with this set-up.
@@ -46,3 +56,14 @@ Videos can therefore not be compared with this set-up.
 | Menu | `DROGA.GFX#0` + `#1`, `MENUA/M100.SEQ:4`, nine `ANISPRITE` buttons | All 307,200 pixels equal, 9,155 of them blended |
 | Task 1 | `Z01.GFX#0`, `Z01_8K.SEQ` and `DZ1L1.SEQ` at (0, −20) | The talking monkey equals a decoded frame in all 60 shots of the task |
 | Menu, low memory | `DROGA8M.GFX#1` stretched | 304 of 268,800 pixels differ, all in one 17×32 spot (probably a sprite) |
+
+## Behaviour checked for M3 (2026-12-15)
+
+Held against [shell.md](shell.md) and [tasks.md](tasks.md), by memory values and shots:
+
+- Seen: walking by arrow on the road and up from screen 4 into 5; packing, showing and jumping from the suitcase, with
+  two entries and the saved file; the train scrolling both ways, pointing, and going back; the credits turning by time and by
+  click, and the return; tasks 2 and 20 opened; Esc and command 0x15e returning to the stop; a right click ending the speech;
+  quitting; the contents of all three saved files.
+- Only read, not seen: videos and first-run intro, music and everything audible, finishing a task, reminders, volume.
+- Not working under Wine: Ctrl+S.

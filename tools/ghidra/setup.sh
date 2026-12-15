@@ -21,4 +21,4 @@ case $(sha256sum "$exe") in
     *) echo "warning: MP123.EXE is not the version the notes describe" >&2 ;;
 esac
 timeout 3600 "$headless" "$root/ghidra" mp123 -import "$exe" \
-    -scriptPath "$root/tools/ghidra" -postScript ExportText.java "$root/ghidra/export"
+    -scriptPath "$root/tools/ghidra" -postScript JumpTableFunctions.java -postScript ExportText.java "$root/ghidra/export"
