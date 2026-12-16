@@ -5,8 +5,10 @@
 void anim_start(Anim *a, int count, double rate, bool loop)
 {
     *a = (Anim){ .count = count, .loop = loop, .started = true };
-    a->step = (Sint32)SDL_min(rate * 65536 / GAME_FPS, 65536);
+    anim_set_rate(a, rate);
 }
+
+void anim_set_rate(Anim *a, double rate) { a->step = (Sint32)SDL_min(rate * 65536 / GAME_FPS, 65536); }
 
 void anim_go_to(Anim *a, int frame)
 {

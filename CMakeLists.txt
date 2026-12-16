@@ -48,7 +48,7 @@ add_library(mp123_engine STATIC
   src/screens/credits.c src/screens/map.c src/screens/train.c
   src/screens/task.c
   src/screens/title.c
-  src/screens/z01.c)
+  src/screens/z01.c src/screens/z02.c src/screens/z03.c src/screens/z04.c src/screens/z05.c src/screens/z06.c src/screens/z07.c src/screens/z08.c)
 target_link_libraries(mp123_engine PUBLIC mp123_core PRIVATE mp123_options)
 
 add_executable(mp123 WIN32 src/player/main.c src/player/script.c src/player/viewer.c src/player/window.c)

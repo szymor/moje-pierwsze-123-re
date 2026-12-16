@@ -1,0 +1,21 @@
+# Train, tree and upper tree, the suitcase, and the credits.
+until walking=0
+click 40 450
+until screen=1
+until dissolve=0
+press 189 467
+until position=1425
+release 189 467
+wait 60
+move 58 270
+wait 10
+click 52 469
+until screen=3
+until dissolve=0
+until walking=0
+press 106 451
+wait 1
+release 106 451
+until screen=4
+until dissolve=0
+until walking=0

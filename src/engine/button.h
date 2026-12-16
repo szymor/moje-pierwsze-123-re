@@ -29,5 +29,7 @@ void button_draw(Button *b, const SpriteTarget *t);
 
 /* The original's hit test (0x45da80): between the first and the last drawn pixel of the row. */
 bool sprite_hit(Sprite *s, int frame, int at_x, int at_y, int x, int y);
+/* Without the gaps inside a row. For SPRT pictures. */
+bool sprite_hit_exact(Sprite *s, int frame, int at_x, int at_y, int x, int y);
 
 #endif

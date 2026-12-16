@@ -51,6 +51,7 @@ static void new_round(Game *g, Z01 *z)
     z->panel_frame = 0;
     z->tiles.sprites[0] = &z->first_tile[z->task.count - LEAST];
     for (int i = 1; i < TILES; i++) z->tiles.sprites[i] = &z->other_tiles[i - 1];
+    z->tiles.count = TILES;
     tiles_reset(&z->tiles);
     reset_fruits(z, 0);
     task_set_buttons(g, 0, 0, 0, 0, 0, 0);
@@ -69,13 +70,10 @@ static void start_counting(Game *g, Z01 *z)
 
 static void all_counted(Game *g, Z01 *z)
 {
-    z->task.phase = RESULT;
-    z->task.step = START;
     z->panel_shown = true;
     z->panel_frame = 1;
     anim_start(&z->result_anim, z->result[z->task.count - LEAST].count, SPRITE_FPS, true);
-    task_set_buttons(g, 0, 0, 0, 0, 0, 0);
-    g->redraw = true;
+    task_start_result(g, &z->task);
 }
 
 static bool load(Game *g)
@@ -264,7 +262,6 @@ static void draw(Game *g, const SpriteTarget *t)
 static bool count_fruit(Game *g, Z01 *z, MouseCode code, int x, int y)
 {
     Task *task = &z->task;
-    char name[16];
     Fruit *f = NULL;
     for (int i = 0; i < task->count && !f; i++) {
         Fruit *c = &z->fruits[i];
@@ -277,10 +274,7 @@ static bool count_fruit(Game *g, Z01 *z, MouseCode code, int x, int y)
             all_counted(g, z);
             return true;
         }
-        SDL_snprintf(name, sizeof name, "DLICZ%d", task->step);
-        task_play(g, task, "Z01_8M", true);
-        audio_play(&g->audio, name, VOLUME_FULL);
-        task_set_buttons(g, KEEP, KEEP, KEEP, 1, KEEP, KEEP);
+        task_counted(g, task);
     } else {
         task_mistake(g, task);
     }

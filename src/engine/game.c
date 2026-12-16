@@ -17,6 +17,13 @@ static const ScreenClass *class_of(int screen)
     case SCREEN_CLOUDS: return &clouds_screen;
     case SCREEN_CREDITS: return &credits_screen;
     case SCREEN_TASK: return &z01_screen;
+    case 2 * SCREEN_TASK: return &z02_screen;
+    case 3 * SCREEN_TASK: return &z03_screen;
+    case 4 * SCREEN_TASK: return &z04_screen;
+    case 5 * SCREEN_TASK: return &z05_screen;
+    case 6 * SCREEN_TASK: return &z06_screen;
+    case 7 * SCREEN_TASK: return &z07_screen;
+    case 8 * SCREEN_TASK: return &z08_screen;
     default: return NULL;
     }
 }

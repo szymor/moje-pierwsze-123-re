@@ -44,6 +44,19 @@ bool task_done(const Game *g, const Task *t)
     return !g->redraw && !audio_playing(&g->audio) && !anim_playing(&t->anim);
 }
 
+void task_replay(Game *g, Task *t)
+{
+    anim_start(&t->anim, t->figure.count, SPRITE_FPS, false);
+    game_post(g, COMMAND_REDRAW);
+}
+
+bool task_nearly_done(const Game *g, Task *t)
+{
+    if (t->anim.frame != t->anim.count - 2 && anim_playing(&t->anim)) return false;
+    t->anim.step = 0;
+    return !audio_playing(&g->audio);
+}
+
 void task_set_buttons(Game *g, int b1, int b2, int b3, int b4, int b5, int b6)
 {
     const int on[TASK_BUTTONS] = { b1, b2, b3, b4, b5, b6 };
@@ -172,32 +185,66 @@ int task_random(Game *g, int n)
 
 void task_random_frame(Game *g, Anim *a) { anim_go_to(a, task_random(g, SDL_max(a->count, 1))); }
 
+int task_scaled(Game *g, int n) { return game_random(g) * n / 32767; }
+
+void task_scatter(Game *g, SDL_Point *places, int i, SDL_Rect area, int w, int h, bool keep)
+{
+    SDL_Point *p = &places[i];
+    for (int other = keep ? 0 : -1; other < i;) {
+        if (other >= 0) {
+            const SDL_Point *q = &places[other];
+            if (p->x + w < q->x || q->x + w < p->x || p->y + h < q->y || q->y + h < p->y) {
+                other++;
+                continue;
+            }
+        }
+        p->x = area.x + task_scaled(g, area.w);
+        p->y = area.y + task_scaled(g, area.h);
+        other = 0;
+    }
+}
+
 void tiles_reset(Tiles *tiles)
 {
-    for (int i = 0; i < TILES; i++) anim_start(&tiles->anims[i], tiles->sprites[i]->count, 0, false);
+    for (int i = 0; i < tiles->count; i++) anim_start(&tiles->anims[i], tiles->sprites[i]->count, 0, false);
+}
+
+void tiles_draw(Tiles *tiles, int tile, const SpriteTarget *t)
+{
+    sprite_draw(tiles->sprites[tile], tiles->anims[tile].frame, t, 0, 0);
 }
 
 void tiles_draw_resting(Tiles *tiles, const SpriteTarget *t)
 {
-    for (int i = 0; i < TILES; i++)
-        if (!anim_playing(&tiles->anims[i])) sprite_draw(tiles->sprites[i], tiles->anims[i].frame, t, 0, 0);
+    for (int i = 0; i < tiles->count; i++)
+        if (!anim_playing(&tiles->anims[i])) tiles_draw(tiles, i, t);
 }
 
 bool tiles_play(Game *g, Tiles *tiles, int tile, const SpriteTarget *t)
 {
-    Anim *a = &tiles->anims[tile];
-    sprite_draw(tiles->sprites[tile], a->frame, t, 0, 0);
-    if (!g->redraw) anim_advance(a);
-    return !anim_playing(a);
+    tiles_draw(tiles, tile, t);
+    if (!g->redraw) anim_advance(&tiles->anims[tile]);
+    return !anim_playing(&tiles->anims[tile]);
+}
+
+int tiles_hit(const Tiles *tiles, int x, int y)
+{
+    for (int i = 0; i < tiles->count; i++)
+        if (sprite_hit(tiles->sprites[i], tiles->anims[i].frame, 0, 0, x, y)) return i;
+    return -1;
+}
+
+void tiles_start(Tiles *tiles, int tile, bool loop)
+{
+    tiles_reset(tiles);
+    anim_start(&tiles->anims[tile], tiles->sprites[tile]->count, SPRITE_FPS, loop);
 }
 
 bool tiles_mouse(Game *g, Task *task, Tiles *tiles, MouseCode code, int x, int y)
 {
-    int hit = -1;
-    for (int i = 0; i < TILES; i++)
-        if (sprite_hit(tiles->sprites[i], tiles->anims[i].frame, 0, 0, x, y)) hit = i;
+    int hit = tiles_hit(tiles, x, y);
     if (hit >= 0 && code == MOUSE_DOWN) {
-        anim_start(&tiles->anims[hit], tiles->sprites[hit]->count, SPRITE_FPS, false);
+        tiles_start(tiles, hit, false);
         task->step = hit;
         audio_play(&g->audio, "KLIK", VOLUME_FULL);
     }
@@ -224,6 +271,24 @@ void task_tell_aside(Game *g, Task *t, const char *pattern)
     char name[16];
     name_of(g, pattern, name, sizeof name);
     task_speak(g, t, name, name);
+}
+
+void task_counted(Game *g, Task *t)
+{
+    char name[16];
+    name_of(g, "Z%02d_8M", name, sizeof name);
+    task_play(g, t, name, true);
+    SDL_snprintf(name, sizeof name, "DLICZ%d", t->step);
+    audio_play(&g->audio, name, VOLUME_FULL);
+    task_set_buttons(g, KEEP, KEEP, KEEP, 1, KEEP, KEEP);
+}
+
+void task_start_result(Game *g, Task *t)
+{
+    t->phase = RESULT;
+    t->step = START;
+    task_set_buttons(g, 0, 0, 0, 0, 0, 0);
+    g->redraw = true;
 }
 
 void task_step_result(Game *g, Task *t)

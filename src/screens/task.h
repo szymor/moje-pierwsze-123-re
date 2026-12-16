@@ -5,6 +5,8 @@
 #include "engine/anim.h"
 #include "engine/game.h"
 
+#include <SDL3/SDL_rect.h>
+
 enum { PHASE_SPEAK = -1, PHASE_INTRODUCE = -2, PHASE_FINISHED = 999 };
 
 enum { COMMAND_MODE_A = 0x159, COMMAND_MODE_B, COMMAND_REPEAT, COMMAND_AGAIN, COMMAND_NEW, COMMAND_BACK };
@@ -40,6 +42,9 @@ void task_play(Game *g, Task *t, const char *name, bool moving); /* SEQ/name.SEQ
 /* Speech and the figure's animation are over, and the picture is up to date (0x43d2f0). */
 bool task_done(const Game *g, const Task *t);
 /* 1 on, 0 off, KEEP as it is. */
+void task_replay(Game *g, Task *t); /* the figure's animation once more */
+/* Like task_done(), but the figure stops one frame before its last (0x43d380 with -2). */
+bool task_nearly_done(const Game *g, Task *t);
 void task_set_buttons(Game *g, int b1, int b2, int b3, int b4, int b5, int b6);
 void task_speak(Game *g, Task *t, const char *anim, const char *sound); /* then go on where it was */
 void task_introduce_modes(Game *g, Task *t);
@@ -55,19 +60,33 @@ bool task_load_bundle(Game *g, const char *path, Sprite *const *sprites, int cou
 int task_random(Game *g, int n);
 void task_random_frame(Game *g, Anim *a);
 
-/* The choice of a tile on the panel, the same in several tasks. */
-enum { TILES = 6 };
+/* As task_random(), with the odd n left in, for places where it does no harm. */
+int task_scaled(Game *g, int n);
+
+/* Choose places[i] inside 'area' (its size is the range of the corner) so that a w by h picture touches none of
+ * those before. With 'keep' the old place is tried first. */
+void task_scatter(Game *g, SDL_Point *places, int i, SDL_Rect area, int w, int h, bool keep);
+
+/* Numbers to choose from: six on the panel in most tasks. */
+enum { TILES = 6, MOST_TILES = 23 };
 typedef struct {
-    Sprite *sprites[TILES];
-    Anim anims[TILES];
+    int count;
+    Sprite *sprites[MOST_TILES];
+    Anim anims[MOST_TILES];
 } Tiles;
 
 void tiles_reset(Tiles *tiles);
 void tiles_draw_resting(Tiles *tiles, const SpriteTarget *t);
 /* Draw the pressed one, the task's step. True when it has ended. */
 bool tiles_play(Game *g, Tiles *tiles, int tile, const SpriteTarget *t);
+void tiles_draw(Tiles *tiles, int tile, const SpriteTarget *t);
+int tiles_hit(const Tiles *tiles, int x, int y); /* -1 if none */
+void tiles_start(Tiles *tiles, int tile, bool loop); /* the others stop */
 bool tiles_mouse(Game *g, Task *task, Tiles *tiles, MouseCode code, int x, int y);
 
+/* One more counted, but not the last: "Z%02d_8M" + DLICZn, and button 4 goes on. */
+void task_counted(Game *g, Task *t);
+void task_start_result(Game *g, Task *t); /* the last one was counted */
 /* Praise after the count: steps 100 to 103, then the task is finished. */
 void task_step_result(Game *g, Task *t);
 /* The large number turning beside it. */

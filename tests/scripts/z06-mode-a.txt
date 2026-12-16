@@ -1,0 +1,70 @@
+# Task 6 in mode A: counted, mixed, counted again. Seed 5.
+until phase=0 step=200
+wait 60
+click 40 55
+until phase=0 step=203
+wait 70
+click 64 455
+until phase=2 step=0
+wait 70
+click 570 153
+wait 70
+click 560 352
+wait 70
+click 456 311
+wait 70
+click 326 319
+wait 70
+click 454 30
+wait 70
+click 397 234
+wait 70
+click 285 155
+wait 70
+click 542 273
+wait 70
+click 355 77
+wait 70
+click 348 177
+wait 70
+click 486 190
+wait 70
+click 599 210
+wait 70
+click 528 52
+wait 70
+click 276 242
+wait 70
+until phase=3
+until phase=2 step=0
+wait 70
+click 579 254
+wait 70
+click 576 359
+wait 70
+click 469 216
+wait 70
+click 488 95
+wait 70
+click 315 30
+wait 70
+click 430 28
+wait 70
+click 391 227
+wait 70
+click 496 344
+wait 70
+click 555 181
+wait 70
+click 294 219
+wait 70
+click 429 286
+wait 70
+click 581 47
+wait 70
+click 294 133
+wait 70
+click 402 347
+wait 70
+until phase=999
+expect count=14 mode=A

@@ -1,0 +1,73 @@
+# Task 6 in mode B, from both ends, and a new number. Seed 5.
+until phase=0 step=200
+wait 60
+click 40 55
+until phase=0 step=203
+wait 70
+click 158 455
+until phase=2 step=0
+wait 70
+click 317 76
+wait 70
+click 364 43
+wait 70
+click 419 27
+wait 70
+click 477 30
+wait 70
+click 530 52
+wait 70
+click 573 90
+wait 70
+click 601 141
+wait 70
+click 611 197
+wait 70
+click 601 254
+wait 70
+click 573 305
+wait 70
+click 530 343
+wait 70
+click 477 365
+wait 70
+click 419 368
+wait 70
+click 364 352
+wait 70
+until phase=5
+until phase=2 step=0
+wait 70
+click 364 352
+wait 70
+click 419 368
+wait 70
+click 477 365
+wait 70
+click 530 343
+wait 70
+click 573 305
+wait 70
+click 601 254
+wait 70
+click 611 197
+wait 70
+click 601 141
+wait 70
+click 573 90
+wait 70
+click 530 52
+wait 70
+click 477 30
+wait 70
+click 419 27
+wait 70
+click 364 43
+wait 70
+click 317 76
+wait 70
+until phase=999
+wait 70
+click 467 455
+until phase=0 step=200
+expect phase=0 step=200 count=16

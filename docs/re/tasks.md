@@ -8,6 +8,13 @@ The rules of each task are code of its own and are traced task by task (M4, M5).
 0 never opened, 1 opened (set on loading), 2 finished. No code stores more. Finishing sets 2 and goes to phase 999
 **[disasm]**; 0 → 1 and the saved file **[oracle]**.
 
+## Recordings that do not exist
+
+A missing `SEQ` is not an error: the figure disappears and only the sound plays. So far in task 4 (`Z4DSL1`, `8n`)
+**[disasm]**. Names in the EXE without a file, probably the same in tasks still to come **[data]**: `DZ14L7`, `DZ20L9`,
+`DZ22L2`, `DZ23L8`, `Z14_13C`, `Z14_13G5`, `Z14_13GA`, `Z18DLS2`, `Z18DLS5`, `Z19_8G`, `Z19DLS2`, `Z19DLS5`, `Z20_21`,
+`Z20_8E`, `Z21_8C`, `Z21DLS2/4/8`, `Z22_8C`, `Z22DLS2/4/8`, `Z23DLS2/4/8`, `Z25DLS4`.
+
 ## Phase and step
 
 A task is a state machine: phase at +0x38, step at +0x3c, examined on each drawing. Steps wait for 0x43d2f0, which says
@@ -37,7 +44,11 @@ Blinking counts drawings, so its speed depends on the computer; the port draws 6
 | 0x15e | +0x5fc | Back to the last menu | |
 
 Resources 345–350, recordings `DLPP1`–`DLPP6`. Tasks 9, 10, 18, 19 and 20 do not react to the modes; 21–24 handle
-commands their own way (M5). What the modes mean outside task 1 is open **[hyp]**.
+commands their own way (M5).
+
+What the modes mean differs per task **[disasm, oracle]**: comments on mistakes (1), how the things are laid out (2, 3), choosing
+the written number against counting (4, 5, 7), in any order against along a line (6), counting all against after ten were
+taken away (8).
 
 ## Time and mouse
 
@@ -51,3 +62,6 @@ commands their own way (M5). What the modes mean outside task 1 is open **[hyp]*
 
 The task's picture is 640×480 including the tool bar; the moving figure is one `SEQ` at (+0x2c, +0x30). Figures and
 objects are drawn over the background picture; order per task.
+
+There are two lists. Pictures of the first (+0x18) are drawn into the still scene, only on a full redraw (0x4246e0); those of
+the second (+0xc: buttons, covers, arrows) on every drawing, before the figure (0x4245a0).

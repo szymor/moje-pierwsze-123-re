@@ -1,0 +1,5 @@
+# Task 4: a new number before choosing a mode. The original never ends the first throw then (docs/tasks/Z04.md).
+until phase=0 step=201
+click 467 455
+until phase=0 step=0
+until phase=0 step=201

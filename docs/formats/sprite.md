@@ -54,6 +54,16 @@ screen (0x4591e0). The disc uses 31, 63, 95, 127, 159, 191 and 223 **[data]**. P
 
 Red and blue take the top five bits of v, green the top six **[disasm, oracle]**.
 
+Two other routines of the original matter:
+
+- **Half weight**, for counted things and those in motion (0x45d210). Plain sprites, `a` sprite and `b` background:
+  `((a & 0xF7DE) + (b & 0xF7DE)) >> 1` (0x459070). Mixed ones use half of each weight (0x459b10) **[disasm, oracle]**.
+- The routine for the clouds' foreground (0x4452c0) mixes runs of one colour as if both pixels were RGB555, although they are
+  RGB565. The colours are visibly off and the port does the same **[disasm, oracle]**.
+
+On a full redraw a sprite is mixed with whatever was just drawn beneath it, so drawing one twice makes its soft edges darker
+([Z04](../tasks/Z04.md)).
+
 ## Playing
 
 - `ACSP` frames hold only changes: each is drawn over the one before, without erasing. The other kinds are whole

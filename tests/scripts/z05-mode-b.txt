@@ -1,0 +1,13 @@
+# Task 5 in mode B: a wrong answer shows it once more. Seed 5.
+until phase=0 step=203
+wait 30
+click 158 455
+until phase=2 step=100
+wait 60
+click 38 362
+wait 70
+until phase=2 step=100
+wait 60
+click 541 24
+until phase=999
+expect count=16 mode=B

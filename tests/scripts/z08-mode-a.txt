@@ -1,0 +1,29 @@
+# Task 8 in mode A. Seed 5.
+until phase=0 step=200
+wait 60
+click 49 133
+until phase=0 step=203
+wait 30
+click 64 455
+until phase=2 step=0
+wait 60
+click 502 67
+wait 70
+click 583 45
+wait 70
+click 603 239
+wait 70
+click 522 193
+wait 70
+click 548 372
+wait 70
+click 472 355
+wait 70
+click 361 331
+wait 70
+click 286 340
+wait 70
+click 403 83
+wait 70
+until phase=999
+expect count=41 mode=A

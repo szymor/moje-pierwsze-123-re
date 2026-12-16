@@ -49,7 +49,22 @@ while read -r script screen seed; do
 done <<END
 z01-mode-b 7 9000
 z01-mode-a 10 4000
+z02-mode-a 20 5
+z02-mode-b 20 5
+z03-mode-a 30 5
+z04 40 5
+z04-new 40 5
+z05-mode-a 50 5
+z05-mode-b 50 5
+z06-mode-a 60 5
+z06-mode-b 60 5
+z07-mode-a 70 5
+z07-mode-b 70 5
+z08-mode-a 80 5
+z08-mode-b 80 5
 road 2 1
+maps 2 1
+suitcase 2 1
 END
 
 step "window, sound and saved files"

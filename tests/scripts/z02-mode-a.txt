@@ -1,0 +1,30 @@
+# Task 2 in mode A. Seed 5.
+until step=200
+click 40 110
+until phase=1 step=103
+click 64 455
+until phase=2 step=0
+click 568 365
+wait 20
+click 209 84
+wait 20
+click 311 144
+wait 20
+click 428 240
+wait 20
+click 244 324
+wait 20
+click 437 139
+wait 20
+click 557 93
+wait 20
+click 543 271
+wait 20
+click 384 334
+wait 20
+click 304 54
+wait 20
+click 441 51
+wait 20
+until phase=999
+expect count=11 mode=A

@@ -56,7 +56,7 @@ The four maps play `MUZYKA\Jeden.WAV`, which keeps playing from one map to the n
 load functions, all 24 match their files **[disasm]**; 2, 20 and 24 were also seen running **[oracle]**.
 
 Method slots, by offset: 0 mouse, 4 command (returns the next screen or 0), 8 key down, 0xc character, 0x10 timer,
-0x14 load, 0x1c play a WAV, 0x20 say the task's name, 0x24 unload, 0x28 tool bar, 0x2c dissolve step, 0x30 draw,
+0x14 load, 0x18 say `DLICZn` (0x424060), 0x1c play a WAV, 0x20 say the task's name, 0x24 unload, 0x28 tool bar, 0x2c dissolve step, 0x30 draw,
 0x34 start a `SEQ`.
 
 ## Input
@@ -158,6 +158,11 @@ Containers are always read from start to end; there is no addressing by name or 
 | 0x174 | Monkey, right | Credits |
 | 0x171 | Door | Quit, without asking |
 
+### Details found while building (M5)
+
+- Clouds: the foreground scrolls at half the speed of the map.
+- After a jump from the suitcase no music plays until the next map or screen starts some **[oracle]**.
+
 ## Suitcase
 
 Five bookmarks to stops, not a reward. The plan's first guess was wrong.
@@ -178,6 +183,8 @@ Five bookmarks to stops, not a reward. The plan's first guess was wrong.
 - 0x161 goes to the map with the task last pointed at; 0x164 credits; 0x165 quit. The position is kept for the next visit.
 - **Defect of the original:** if no window was pointed at since the train opened from a map, 0x161 uses an uninitialised
   value. Seen: about 4.4 million, which led to the clouds **[oracle]**.
+
+- At the far end a stale column of pixels stays on the screen **[oracle]**. Not reproduced.
 
 ## Credits (screen 6)
 

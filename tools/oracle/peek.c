@@ -1,5 +1,6 @@
 // Print memory of the original MP123.EXE while it runs under Wine (see docs/re/oracle.md).
 // Usage: peek.exe ADDRESS:COUNT... (hexadecimal address, decimal number of 32-bit words).
+// ADDRESS=VALUE (hexadecimal) writes one word instead.
 // An address may start with '*' (follow the pointer) and have an offset: *474bc0+688:1
 #include <stdio.h>
 #include <stdlib.h>
@@ -10,7 +11,7 @@ int main(int argc, char **argv) {
     DWORD id = 0;
     if (window)
         GetWindowThreadProcessId(window, &id);
-    HANDLE process = id ? OpenProcess(PROCESS_VM_READ, FALSE, id) : NULL;
+    HANDLE process = id ? OpenProcess(PROCESS_VM_READ | PROCESS_VM_WRITE | PROCESS_VM_OPERATION, FALSE, id) : NULL;
     if (!process) {
         fprintf(stderr, "the game is not running\n");
         return 1;
@@ -33,6 +34,14 @@ int main(int argc, char **argv) {
             address = value;
             if (*p == '+')
                 address += strtoul(p + 1, &p, 16);
+        }
+        if (*p == '=') {
+            DWORD value = strtoul(p + 1, &p, 16);
+            if (!WriteProcessMemory(process, (void *)(ULONG_PTR)address, &value, 4, NULL)) {
+                fprintf(stderr, "cannot write %lx\n", address);
+                return 1;
+            }
+            continue;
         }
         long count = *p == ':' ? strtol(p + 1, NULL, 10) : 1;
         printf("%s", argv[i]);

@@ -1,0 +1,50 @@
+# Pack two stops, jump back to the first, close the open suitcase, look at the credits and return.
+until walking=0
+click 450 457
+wait 60
+press 157 455
+release 157 455
+until stop=2 walking=0
+click 450 457
+wait 60
+click 347 457
+wait 60
+expect case=1
+click 64 50
+until dissolve=1
+until dissolve=0
+expect stop=1 walking=0
+click 347 457
+wait 60
+expect case=1
+click 300 300
+wait 30
+expect case=0
+click 520 460
+until screen=6 page=1
+# A page turns by itself after 10 s, or by a click; after the last one the road comes back.
+until screen=6 page=2
+until dissolve=0
+click 300 300
+until screen=6 page=3
+until dissolve=0
+click 300 300
+until screen=6 page=4
+until dissolve=0
+click 300 300
+until screen=6 page=5
+until dissolve=0
+click 300 300
+until screen=6 page=6
+until dissolve=0
+click 300 300
+until screen=6 page=7
+until dissolve=0
+click 300 300
+until screen=6 page=8
+until dissolve=0
+click 300 300
+until screen=6 page=9
+until dissolve=0
+click 300 300
+until screen=2

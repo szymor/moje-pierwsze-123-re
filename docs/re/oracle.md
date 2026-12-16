@@ -31,6 +31,17 @@ screen, then phase and step of a task:
 tools/oracle/orig.sh peek 472ff0:2 '**474bc0+688+38:2'
 ```
 
+`ADDRESS=VALUE` writes a word, in hexadecimal. With these the original does the same each time: the state of `rand()` is at
+0x475ef8, the measured drawing rate, a double, at 0x5128a0. To open a task with a known seed and 60 drawings a second, stop the
+rate from changing (it is measured again only after 100 flips) and set the seed on the map before the click:
+
+```bash
+tools/oracle/orig.sh peek 475ef8=5 5128a0=0 5128a4=404E0000
+```
+
+The first `rand()` after that chooses the number, so the port's `--goto 40 --seed 5` gives the same round of task 4, all
+random places included.
+
 Click on a button for at least one frame: the map arrows only act while held.
 
 ## What the set-up changes, and why
@@ -87,3 +98,25 @@ python3 -I tools/oracle/match.py frames.txt shots/*.png
 
 Also seen: the return to the map by itself after the end of a task. Not compared: reminders after 30 and 60 s, buttons 5
 (new number) and 3 on the screen after their speech, and the falling fruits, which are too quick under Wine to catch.
+
+## Compared for M5, part 1: the shell (2026-12-15)
+
+Maps 3–5, train, suitcase and credits: 56 of 66 shots equal. The others are walking frames, arrivals one pixel off (R12), a train position
+that was not replayed, and the stale column at the train's far end.
+
+## Compared for M5, part 2: tasks 2–8 (2026-12-16)
+
+Same method, with seed and drawing rate set. A shot that is not equal shows a loop (a large number, an animal) at a frame that
+the port's script did not reach at that moment, or the map.
+
+| Task | Equal shots | Notes |
+|---|---|---|
+| 2 | 28 of 55 | Layouts, mode choice, end |
+| 3 | 62 of 64 | |
+| 4 | 32 of 58 | Flying balls looked up by nearest frame: equal but for one pixel of a ball. Found: a hang, soft edges drawn twice, 66 stale pixels ([Z04](../tasks/Z04.md)) |
+| 5 | 15 of 20 (A), 18 of 23 (B) | |
+| 6 | 3 of 3 (A), 5 of 5 (B) before the first click | Later by places in memory and side by side: each object stops at the frame it is clicked at |
+| 7 | 43 of 45 (A), 47 of 48 (B) | With carrying and the changes of places |
+| 8 | 24 of 27 (A), 24 of 25 (B) | |
+
+Not compared: the reminders, and buttons 3 and 4 (repeat, again) in tasks 2–8.
