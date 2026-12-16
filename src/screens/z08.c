@@ -108,7 +108,7 @@ static void unload(Game *g)
 static void draw_scene(Game *g, const SpriteTarget *still)
 {
     Z08 *z = g->screen;
-    const SpriteTarget here = { still->pixels, still->pixels, still->w, still->h, false, false };
+    const SpriteTarget here = { still->pixels, still->pixels, still->w, still->h, FAULT_NONE, false };
     if (z->panel_shown) sprite_draw(&z->panel, z->panel_frame, &here, 0, 0);
     for (int i = 0; i < z->task.count / 5; i++) sprite_draw(&z->fives[i].sprite, z->fives[i].counted, &here, 0, 0);
     for (int i = 0; i < z->task.count % 5; i++) sprite_draw(&z->ones[i].sprite, z->ones[i].counted, &here, 0, 0);

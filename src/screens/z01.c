@@ -123,7 +123,7 @@ static void draw_scene(Game *g, const SpriteTarget *still)
 {
     Z01 *z = g->screen;
     /* Mixed with the scene as it is so far, not with the bare background (0x455640). */
-    const SpriteTarget here = { still->pixels, still->pixels, still->w, still->h, false, false }, *t = &here;
+    const SpriteTarget here = { still->pixels, still->pixels, still->w, still->h, FAULT_NONE, false }, *t = &here;
     if (z->panel_shown) {
         sprite_draw(&z->panel, z->panel_frame, t, 0, 0);
         if (!z->panel_frame) tiles_draw_resting(&z->tiles, t);

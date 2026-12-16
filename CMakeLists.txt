@@ -50,7 +50,9 @@ add_library(mp123_engine STATIC
   src/screens/title.c
   src/screens/z01.c src/screens/z02.c src/screens/z03.c src/screens/z04.c src/screens/z05.c src/screens/z06.c src/screens/z07.c src/screens/z08.c
   src/screens/z09.c src/screens/z10.c src/screens/z11.c src/screens/carry.c src/screens/z12.c
-  src/screens/z13.c src/screens/z14.c src/screens/z15.c src/screens/z16.c)
+  src/screens/z13.c src/screens/z14.c src/screens/z15.c src/screens/z16.c src/screens/z17.c
+  src/screens/z18.c src/screens/z19.c src/screens/z20.c src/screens/z21.c
+  src/screens/z23.c src/screens/z24.c)
 target_link_libraries(mp123_engine PUBLIC mp123_core PRIVATE mp123_options)
 
 add_executable(mp123 WIN32 src/player/main.c src/player/script.c src/player/viewer.c src/player/window.c)

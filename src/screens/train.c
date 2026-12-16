@@ -64,7 +64,7 @@ static void draw(Game *g, const SpriteTarget *t)
 {
     Train *r = g->screen;
     move_train(g, r);
-    SpriteTarget over = { t->pixels, t->pixels, t->w, t->h, false, false };
+    SpriteTarget over = { t->pixels, t->pixels, t->w, t->h, FAULT_NONE, false };
     sprite_draw(&r->train, 0, t, -r->position, TRAIN_Y);
     if (r->window >= 0) sprite_draw(&r->windows[r->window], 0, &over, -r->position, TRAIN_Y);
     sprite_draw(&r->foreground, 0, &over, 0, 0);

@@ -1,0 +1,233 @@
+# Task 20 in mode B. Seed 1.
+until phase=0 step=201
+wait 30
+click 155 447
+move 300 478
+wait 10
+until phase=2 step=200
+wait 30
+press 222 378
+move 400 30
+wait 20
+release 400 30
+move 300 478
+wait 30
+press 222 378
+move 144 247
+wait 20
+release 144 247
+move 300 478
+wait 50
+press 226 347
+move 56 172
+wait 20
+release 56 172
+move 300 478
+wait 50
+press 193 348
+move 144 141
+wait 20
+release 144 141
+move 300 478
+wait 50
+press 160 379
+move 232 278
+wait 20
+release 232 278
+move 300 478
+wait 50
+press 204 367
+move 232 167
+wait 20
+release 232 167
+move 300 478
+wait 50
+press 181 349
+move 319 125
+wait 20
+release 319 125
+move 300 478
+wait 50
+press 229 382
+move 318 228
+wait 20
+release 318 228
+move 300 478
+wait 50
+press 215 368
+move 321 331
+wait 20
+release 321 331
+move 300 478
+wait 50
+press 172 363
+move 404 149
+wait 20
+release 404 149
+move 300 478
+wait 50
+press 182 348
+move 403 247
+wait 20
+release 403 247
+move 300 478
+wait 50
+press 201 372
+move 408 348
+wait 20
+release 408 348
+move 300 478
+wait 50
+press 184 381
+move 518 159
+wait 20
+release 518 159
+move 300 478
+wait 50
+press 164 373
+move 493 384
+wait 20
+release 493 384
+move 300 478
+wait 50
+press 226 381
+move 592 359
+wait 20
+release 592 359
+move 300 478
+wait 50
+until phase=2 step=400
+wait 30
+click 144 247
+move 300 478
+wait 45
+click 56 172
+move 300 478
+wait 45
+click 144 141
+move 300 478
+wait 45
+click 232 278
+move 300 478
+wait 45
+click 232 167
+move 300 478
+wait 45
+click 319 125
+move 300 478
+wait 45
+click 318 228
+move 300 478
+wait 45
+click 321 331
+move 300 478
+wait 45
+click 404 149
+move 300 478
+wait 45
+click 403 247
+move 300 478
+wait 45
+click 408 348
+move 300 478
+wait 45
+click 518 159
+move 300 478
+wait 45
+click 493 384
+move 300 478
+wait 45
+click 592 359
+move 300 478
+wait 45
+until phase=2 step=600
+wait 30
+click 120 191
+move 300 478
+wait 30
+click 120 200
+move 300 478
+wait 30
+click 32 116
+move 300 478
+wait 30
+click 32 125
+move 300 478
+wait 30
+click 120 85
+move 300 478
+wait 30
+click 120 94
+move 300 478
+wait 30
+click 208 222
+move 300 478
+wait 30
+click 208 231
+move 300 478
+wait 30
+click 208 111
+move 300 478
+wait 30
+click 208 120
+move 300 478
+wait 30
+click 295 69
+move 300 478
+wait 30
+click 295 78
+move 300 478
+wait 30
+click 294 172
+move 300 478
+wait 30
+click 294 181
+move 300 478
+wait 30
+click 297 275
+move 300 478
+wait 30
+click 297 284
+move 300 478
+wait 30
+click 380 93
+move 300 478
+wait 30
+click 380 102
+move 300 478
+wait 30
+click 379 191
+move 300 478
+wait 30
+click 379 200
+move 300 478
+wait 30
+click 384 292
+move 300 478
+wait 30
+click 384 301
+move 300 478
+wait 30
+click 494 103
+move 300 478
+wait 30
+click 494 112
+move 300 478
+wait 30
+click 469 328
+move 300 478
+wait 30
+click 469 337
+move 300 478
+wait 30
+click 568 303
+move 300 478
+wait 30
+click 568 312
+move 300 478
+wait 30
+click 190 365
+move 300 478
+wait 45
+until phase=999
+expect mode=B

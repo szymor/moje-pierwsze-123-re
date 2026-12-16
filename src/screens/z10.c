@@ -111,7 +111,7 @@ static bool is_gone(const Z10 *z, const Thing *a) { return a->leaves && (z->away
 static void draw_scene(Game *g, const SpriteTarget *still)
 {
     Z10 *z = g->screen;
-    const SpriteTarget here = { still->pixels, still->pixels, still->w, still->h, false, false };
+    const SpriteTarget here = { still->pixels, still->pixels, still->w, still->h, FAULT_NONE, false };
     if (z->panel_shown) sprite_draw(&z->panel, 0, &here, 0, 0);
     for (int i = 0; i < z->task.count; i++) {
         const Thing *a = &z->things[i];

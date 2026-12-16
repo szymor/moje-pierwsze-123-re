@@ -114,7 +114,7 @@ static void unload(Game *g)
 static void draw_scene(Game *g, const SpriteTarget *still)
 {
     Z02 *z = g->screen;
-    const SpriteTarget here = { still->pixels, still->pixels, still->w, still->h, false, false };
+    const SpriteTarget here = { still->pixels, still->pixels, still->w, still->h, FAULT_NONE, false };
     if (!z->panel_shown) return;
     sprite_draw(&z->panel, z->panel_frame, &here, 0, 0);
     if (!z->panel_frame) tiles_draw_resting(&z->tiles, &here);

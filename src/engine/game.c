@@ -32,6 +32,14 @@ static const ScreenClass *class_of(int screen)
     case 14 * SCREEN_TASK: return &z14_screen;
     case 15 * SCREEN_TASK: return &z15_screen;
     case 16 * SCREEN_TASK: return &z16_screen;
+    case 17 * SCREEN_TASK: return &z17_screen;
+    case 18 * SCREEN_TASK: return &z18_screen;
+    case 19 * SCREEN_TASK: return &z19_screen;
+    case 20 * SCREEN_TASK: return &z20_screen;
+    case 21 * SCREEN_TASK:
+    case 22 * SCREEN_TASK: return &z21_screen;
+    case 23 * SCREEN_TASK: return &z23_screen;
+    case 24 * SCREEN_TASK: return &z24_screen;
     default: return NULL;
     }
 }
@@ -131,11 +139,11 @@ static void compose(Game *g, Uint16 *out)
 {
     size_t bytes = sizeof g->scene;
     if (g->redraw) {
-        SpriteTarget still = { g->scene, g->background, SCREEN_W, SCREEN_H, false, false };
+        SpriteTarget still = { g->scene, g->background, SCREEN_W, SCREEN_H, FAULT_NONE, false };
         SDL_memcpy(g->scene, g->background, bytes);
         if (g->class->draw_scene) g->class->draw_scene(g, &still);
     }
-    SpriteTarget t = { out, g->scene, SCREEN_W, SCREEN_H, false, false };
+    SpriteTarget t = { out, g->scene, SCREEN_W, SCREEN_H, FAULT_NONE, false };
     SDL_memcpy(out, g->scene, bytes);
     for (int i = 0; i < g->button_count; i++) button_draw(&g->buttons[i], &t);
     if (g->class->draw) g->class->draw(g, &t);

@@ -56,7 +56,7 @@ static void draw_before(Game *g, Carry *c, const SpriteTarget *t)
 
 void carry_draw_scene(Game *g, Carry *c, const SpriteTarget *still)
 {
-    const SpriteTarget here = { still->pixels, still->pixels, still->w, still->h, false, false };
+    const SpriteTarget here = { still->pixels, still->pixels, still->w, still->h, FAULT_NONE, false };
     if (c->panel_shown) sprite_draw(&c->panel, 0, &here, 0, 0);
     sprite_draw(&c->stage, c->stage_frame, &here, 0, 0);
     if (c->panel_shown) tiles_draw_resting(&c->tiles, &here);
@@ -74,13 +74,7 @@ bool carry_draw(Game *g, Carry *c, const SpriteTarget *t)
 {
     if (c->dragging) {
         if (g->redraw) return false;
-        SpriteTarget here = *t;
-        here.half = !c->over_box;
-        int w = (int)c->thing.width, h = (int)c->thing.height;
-        int x = c->pointer.x - w / 2, y = c->pointer.y - h / 2;
-        x = SDL_clamp(x, 0, t->w - w);
-        y = SDL_clamp(y, 0, t->h - h);
-        sprite_draw(&c->thing, c->looks[c->dragged], &here, x, y);
+        task_draw_carried(t, &c->thing, c->looks[c->dragged], c->pointer, c->over_box);
         return false;
     }
     draw_before(g, c, t);
@@ -122,8 +116,7 @@ void carry_answered(Game *g, Carry *c, int number)
     }
     SDL_snprintf(name, sizeof name, "DEND%d", number);
     audio_play(&g->audio, name, VOLUME_FULL);
-    task->anim.frame = 0;
-    task->anim.step = 0;
+    task_stand_still(task);
     task_set_buttons(g, 0, 0, 0, 0, 0, 0);
     game_post(g, COMMAND_REDRAW);
 }

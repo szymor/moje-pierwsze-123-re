@@ -1,0 +1,98 @@
+# Task 22 in mode B. Seed 4.
+until phase=0 step=103
+wait 30
+click 155 447
+move 300 478
+wait 10
+until phase=2 step=150
+wait 30
+press 238 348
+move 200 110
+wait 20
+release 200 110
+move 300 478
+wait 30
+press 288 348
+move 480 110
+wait 20
+release 480 110
+move 300 478
+wait 30
+press 338 348
+move 200 110
+wait 20
+release 200 110
+move 300 478
+wait 30
+press 388 348
+move 200 110
+wait 20
+release 200 110
+move 300 478
+wait 30
+press 438 348
+move 480 110
+wait 20
+release 480 110
+move 300 478
+wait 30
+press 110 95
+move 400 365
+wait 20
+release 400 365
+move 300 478
+wait 30
+press 110 95
+move 480 110
+wait 20
+release 480 110
+move 300 478
+wait 30
+press 400 360
+move 400 250
+wait 20
+release 400 250
+move 300 478
+wait 30
+click 255 452
+move 300 478
+wait 20
+until phase=2 step=250
+wait 30
+press 615 299
+move 322 150
+wait 20
+release 322 150
+move 300 478
+wait 40
+wait 30
+until phase=2 step=250
+wait 20
+press 615 343
+move 322 150
+wait 20
+release 322 150
+move 300 478
+wait 40
+until phase=2 step=150
+wait 30
+press 400 365
+move 200 110
+wait 20
+release 200 110
+move 300 478
+wait 30
+click 255 452
+move 300 478
+wait 20
+wait 60
+until phase=2 step=250
+wait 30
+press 615 343
+move 322 150
+wait 20
+release 322 150
+move 300 478
+wait 40
+until phase=2 step=150
+expect mode=B

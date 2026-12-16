@@ -85,7 +85,7 @@ static void test_layer(void)
     Uint8 weight[W] = { 0 };
     Sprite s;
     SpriteLayer layer = { kept, weight, W, 1 };
-    SpriteTarget t = { direct, behind, W, 1, false, false }, u = { mixed, behind, W, 1, false, false };
+    SpriteTarget t = { direct, behind, W, 1, FAULT_NONE, false }, u = { mixed, behind, W, 1, FAULT_NONE, false };
     CHECK(make(&s, "ASPR", 127 << 8 | 2, 2, 0x2ACE));
     SDL_memcpy(direct, behind, sizeof behind);
     SDL_memcpy(mixed, behind, sizeof behind);

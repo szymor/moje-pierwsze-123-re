@@ -7,7 +7,7 @@
 
 #include <SDL3/SDL_rect.h>
 
-enum { PHASE_SPEAK = -1, PHASE_INTRODUCE = -2, PHASE_PARTS = -3, PHASE_FINISHED = 999 };
+enum { PHASE_SPEAK = -1, PHASE_INTRODUCE = -2, PHASE_PARTS = -3, PHASE_INTRODUCE_THIRD = -20, PHASE_FINISHED = 999 };
 
 enum { COMMAND_MODE_A = 0x159, COMMAND_MODE_B, COMMAND_REPEAT, COMMAND_AGAIN, COMMAND_NEW, COMMAND_BACK };
 
@@ -48,6 +48,10 @@ typedef struct {
 } Task;
 
 bool task_load(Game *g, Task *t);
+/* With other pictures and recordings for the first two buttons; their commands stay the same. */
+bool task_load_modes(Game *g, Task *t, int picture, const char *sound_a, const char *sound_b);
+/* The same for all six. */
+bool task_load_buttons(Game *g, Task *t, const int *pictures, const char *const *sounds);
 void task_free(Task *t);
 void task_play(Game *g, Task *t, const char *name, bool moving); /* SEQ/name.SEQ for the figure */
 /* Speech and the figure's animation are over, and the picture is up to date (0x43d2f0). */
@@ -59,13 +63,19 @@ bool task_done_at(const Game *g, Task *t, int frame); /* the same with another f
 /* 1 on, 0 off, KEEP as it is. */
 void task_set_buttons(Game *g, int b1, int b2, int b3, int b4, int b5, int b6);
 void task_speak(Game *g, Task *t, const char *anim, const char *sound); /* then go on where it was */
+void task_say(Game *g, Task *t, const char *anim, const char *sound); /* the same; the figure keeps its last pose */
 void task_introduce_modes(Game *g, Task *t);
+void task_introduce_third(Game *g, Task *t);
 void task_hide_modes(Game *g); /* for tasks without modes */
 void task_play_parts(Game *g, Task *t, const TaskPart *parts); /* then go on where it was */
 bool task_mouse(Game *g, Task *t, MouseCode code, int x, int y);
 void task_second(Game *g, Task *t); /* counts, and goes back to the map after the end */
 void task_draw(Game *g, Task *t, const SpriteTarget *target);
 void task_finish(Game *g, Task *t);
+void task_remove_figure(Task *t);
+void task_stand_still(Task *t);
+/* Something held with the mouse: its middle at the pointer, but never beyond the screen. */
+void task_draw_carried(const SpriteTarget *t, Sprite *s, int frame, SDL_Point pointer, bool full);
 /* Pictures of a task in the order of its bundle; img first, then 'count' sprites one after the other. */
 bool task_load_bundle(Game *g, const char *path, Sprite *const *sprites, int count);
 
@@ -82,12 +92,12 @@ int task_scaled(Game *g, int n);
 void task_scatter(Game *g, SDL_Point *places, int i, SDL_Rect area, int w, int h, bool keep);
 
 /* Numbers to choose from: six on the panel in most tasks. */
-enum { TILES = 6, MOST_TILES = 23 };
+enum { TILES = 6, MOST_TILES = 25 };
 typedef struct {
     int count;
     Sprite *sprites[MOST_TILES];
     Anim anims[MOST_TILES];
-    int ended; /* 1 + the tile that has just moved, 0 if none */
+    Uint32 ended; /* a bit for every tile that has moved since the last full redraw */
 } Tiles;
 
 void tiles_reset(Tiles *tiles);
@@ -99,6 +109,7 @@ void tiles_draw_moving(Game *g, Tiles *tiles, const SpriteTarget *t);
 void tiles_draw(Tiles *tiles, int tile, const SpriteTarget *t);
 int tiles_hit(const Tiles *tiles, int x, int y); /* -1 if none */
 void tiles_start(Tiles *tiles, int tile, bool loop); /* the others stop */
+void tiles_go(Tiles *tiles, int tile, bool loop); /* the others go on */
 bool tiles_mouse(Game *g, Task *task, Tiles *tiles, MouseCode code, int x, int y);
 
 /* One more counted, but not the last: "Z%02d_8M" + DLICZn, and button 4 goes on. */

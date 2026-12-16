@@ -26,12 +26,16 @@ typedef struct {
     size_t unpacked_size;
 } Sprite;
 
+/* Two of the original's routines take soft pixels for RGB555: that for the clouds only in runs of one colour
+ * (0x4452c0), that for the curtain in task 24 everywhere, and there red is wrong in another way too (0x424c60). */
+typedef enum { FAULT_NONE, FAULT_RUNS, FAULT_ALL } SpriteFault;
+
 /* RGB565 pictures of the same size. The background is the scene without this sprite. */
 typedef struct {
     Uint16 *pixels;
     const Uint16 *background;
     int w, h;
-    bool shifted_runs; /* mix runs of one colour as the original's routine for the clouds does (0x4452c0) */
+    SpriteFault fault;
     bool half;         /* half the weight, for things already counted (0x45d210) */
 } SpriteTarget;
 

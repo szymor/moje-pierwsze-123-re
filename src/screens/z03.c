@@ -93,7 +93,7 @@ static void unload(Game *g)
 static void draw_scene(Game *g, const SpriteTarget *still)
 {
     Z03 *z = g->screen;
-    const SpriteTarget here = { still->pixels, still->pixels, still->w, still->h, false, false };
+    const SpriteTarget here = { still->pixels, still->pixels, still->w, still->h, FAULT_NONE, false };
     SpriteTarget half = here;
     half.half = true;
     if (z->panel_shown) sprite_draw(&z->panel, z->panel_frame, &here, 0, 0);

@@ -109,7 +109,7 @@ static void draw_moving(Game *g, Z14 *z, const SpriteTarget *t)
 static void draw_scene(Game *g, const SpriteTarget *still)
 {
     Z14 *z = g->screen;
-    const SpriteTarget here = { still->pixels, still->pixels, still->w, still->h, false, false };
+    const SpriteTarget here = { still->pixels, still->pixels, still->w, still->h, FAULT_NONE, false };
     if (z->panel_shown) {
         sprite_draw(&z->panel, 0, &here, 0, 0);
         tiles_draw_resting(&z->tiles, &here);
@@ -187,13 +187,7 @@ static void draw(Game *g, const SpriteTarget *t)
     Z14 *z = g->screen;
     if (z->dragging) {
         if (g->redraw) return;
-        SpriteTarget here = *t;
-        here.half = !z->over_group;
-        int w = (int)z->bar.width, h = (int)z->bar.height;
-        int x = z->pointer.x - w / 2, y = z->pointer.y - h / 2;
-        x = SDL_clamp(x, 0, t->w - w);
-        y = SDL_clamp(y, 0, t->h - h);
-        sprite_draw(&z->bar, 0, &here, x, y);
+        task_draw_carried(t, &z->bar, 0, z->pointer, z->over_group);
         return;
     }
     draw_moving(g, z, t);
@@ -214,8 +208,7 @@ static bool take_bar(Game *g, Z14 *z, MouseCode code, int x, int y)
             z->dragged = i;
             z->dragging = true;
             z->over_group = false;
-            z->task.anim.frame = 0;
-            z->task.anim.step = 0;
+            task_stand_still(&z->task);
             g->redraw = true;
         }
         return true;
@@ -265,8 +258,7 @@ static bool choose_number(Game *g, Z14 *z, MouseCode code, int x, int y)
         task->step = START;
         for (int i = 0; i < NUMBER; i++) z->bars[i].shown = !task->mode_a;
         audio_play(&g->audio, "DEND12", VOLUME_FULL);
-        task->anim.frame = 0;
-        task->anim.step = 0;
+        task_stand_still(task);
         task_set_buttons(g, 0, 0, 0, 0, 0, 0);
         game_post(g, COMMAND_REDRAW);
     } else if (++task->mistakes < 2) {

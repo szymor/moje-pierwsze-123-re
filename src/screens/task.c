@@ -2,11 +2,22 @@
 
 enum { BLINK_PERIOD = 16, SECONDS_TO_MAP = 30, FIRST_REMINDER = 30, SECOND_REMINDER = 60, MISTAKES = 3 };
 
-bool task_load(Game *g, Task *t)
+bool task_load(Game *g, Task *t) { return task_load_modes(g, t, COMMAND_MODE_A, "DLPP1", "DLPP2"); }
+
+bool task_load_modes(Game *g, Task *t, int picture, const char *sound_a, const char *sound_b)
 {
-    static const char *const sounds[TASK_BUTTONS] = { "DLPP1", "DLPP2", "DLPP3", "DLPP4", "DLPP5", "DLPP6" };
-    for (int i = 0; i < TASK_BUTTONS; i++)
-        if (!game_add_button(g, COMMAND_MODE_A + i, sounds[i])) return false;
+    const int pictures[TASK_BUTTONS] = { picture, picture + 1, COMMAND_REPEAT, COMMAND_AGAIN, COMMAND_NEW, COMMAND_BACK };
+    const char *const sounds[TASK_BUTTONS] = { sound_a, sound_b, "DLPP3", "DLPP4", "DLPP5", "DLPP6" };
+    return task_load_buttons(g, t, pictures, sounds);
+}
+
+bool task_load_buttons(Game *g, Task *t, const int *pictures, const char *const *sounds)
+{
+    for (int i = 0; i < TASK_BUTTONS; i++) {
+        Button *b = game_add_button(g, pictures[i], sounds[i]);
+        if (!b) return false;
+        b->command = COMMAND_MODE_A + i;
+    }
     task_set_buttons(g, 0, 0, 0, 0, 0, 0);
     Sint32 *progress = &g->progress[g->current / SCREEN_TASK - 1];
     *progress = SDL_max(*progress, PROGRESS_OPENED);
@@ -30,11 +41,11 @@ void task_play(Game *g, Task *t, const char *name, bool moving)
     SDL_snprintf(path, sizeof path, "SEQ/%s.SEQ", copy);
     sprite_free(&t->figure);
     Uint8 *data = vfs_read_game(g->vfs, path, &size);
-    /* One file on the disc is empty; then there is speech without a figure. */
+    /* Some files are not on the disc and one is empty; then the figure speaks in its last pose. */
     if (!data || !sprite_load(&t->figure, data, size)) SDL_Log("%s: %s", path, SDL_GetError());
+    else sprite_layer_clear(&t->figure, &t->layer);
     SDL_free(data);
     anim_start(&t->anim, t->figure.count, moving ? SPRITE_FPS : 0, false);
-    sprite_layer_clear(&t->figure, &t->layer);
     SDL_strlcpy(t->name, copy, sizeof t->name);
     t->name_spoken = false;
     game_post(g, COMMAND_REDRAW);
@@ -100,7 +111,19 @@ void task_speak(Game *g, Task *t, const char *anim, const char *sound)
     if (t->name_spoken) SDL_strlcpy(t->saved_name, anim, sizeof t->saved_name);
 }
 
+void task_say(Game *g, Task *t, const char *anim, const char *sound)
+{
+    task_speak(g, t, anim, sound);
+    t->saved_name[0] = 0;
+}
+
 void task_introduce_modes(Game *g, Task *t) { interrupt(g, t, PHASE_INTRODUCE); }
+
+void task_introduce_third(Game *g, Task *t)
+{
+    interrupt(g, t, PHASE_INTRODUCE_THIRD);
+    t->saved_name[0] = 0; /* the figure keeps its pose */
+}
 
 static void step_speak(Game *g, Task *t)
 {
@@ -115,21 +138,22 @@ static void step_speak(Game *g, Task *t)
     }
 }
 
-/* Steps 0 and 1 start buttons 1 and 2; during steps 1 and 2 they blink. */
-static void step_introduce(Game *g, Task *t)
+/* Steps 0 and 1 start buttons 1 and 2, or step 0 button 3; during the next step they blink. */
+static void step_introduce(Game *g, Task *t, int first, int count)
 {
+    Button *buttons = &g->buttons[first];
     if (!task_done(g, t)) {
         if (t->step == 0) return;
         t->blink = (t->blink + 1) % BLINK_PERIOD;
-        if (t->blink == BLINK_PERIOD / 2) button_set(&g->buttons[t->step - 1], BUTTON_DARK);
-        if (t->blink == 0) button_set(&g->buttons[t->step - 1], BUTTON_LIT);
+        if (t->blink == BLINK_PERIOD / 2) button_set(&buttons[t->step - 1], BUTTON_DARK);
+        if (t->blink == 0) button_set(&buttons[t->step - 1], BUTTON_LIT);
         return;
     }
-    if (t->step > 0) button_set(&g->buttons[t->step - 1], BUTTON_OFF);
+    if (t->step > 0) button_set(&buttons[t->step - 1], BUTTON_OFF);
     if (t->step == 0) t->blink = 0;
-    if (t->step < 2) {
-        game_say_button(g, &g->buttons[t->step]);
-        button_set(&g->buttons[t->step], BUTTON_LIT);
+    if (t->step < count) {
+        game_say_button(g, &buttons[t->step]);
+        button_set(&buttons[t->step], BUTTON_LIT);
         t->step++;
     } else {
         resume(g, t);
@@ -201,11 +225,12 @@ void task_draw(Game *g, Task *t, const SpriteTarget *target)
     if (t->figure.count) {
         if (g->redraw && t->anim.frame == 0) sprite_layer_clear(&t->figure, &t->layer);
         sprite_to_layer(&t->figure, t->anim.frame, &t->layer, t->x, t->y);
-        sprite_layer_draw(&t->layer, target);
         if (!g->redraw) anim_advance(&t->anim);
     }
+    sprite_layer_draw(&t->layer, target);
     if (t->phase == PHASE_SPEAK) step_speak(g, t);
-    else if (t->phase == PHASE_INTRODUCE) step_introduce(g, t);
+    else if (t->phase == PHASE_INTRODUCE) step_introduce(g, t, 0, 2);
+    else if (t->phase == PHASE_INTRODUCE_THIRD) step_introduce(g, t, 2, 1);
     else if (t->phase == PHASE_PARTS) step_parts(g, t);
 }
 
@@ -216,6 +241,28 @@ void task_finish(Game *g, Task *t)
     task_set_buttons(g, 0, 0, 0, 0, 1, 1);
     t->phase = PHASE_FINISHED;
     t->seconds = 0;
+}
+
+void task_remove_figure(Task *t)
+{
+    sprite_free(&t->figure);
+    sprite_layer_clear(&t->figure, &t->layer);
+}
+
+void task_stand_still(Task *t)
+{
+    t->anim.frame = 0;
+    t->anim.step = 0;
+}
+
+void task_draw_carried(const SpriteTarget *t, Sprite *s, int frame, SDL_Point pointer, bool full)
+{
+    SpriteTarget here = *t;
+    here.half = !full;
+    int w = (int)s->width, h = (int)s->height, x = pointer.x - w / 2, y = pointer.y - h / 2;
+    x = SDL_clamp(x, 0, t->w - w);
+    y = SDL_clamp(y, 0, t->h - h);
+    sprite_draw(s, frame, &here, x, y);
 }
 
 bool task_load_bundle(Game *g, const char *path, Sprite *const *sprites, int count)
@@ -267,9 +314,9 @@ void tiles_draw_moving(Game *g, Tiles *tiles, const SpriteTarget *t)
 {
     for (int i = 0; i < tiles->count; i++) {
         if (anim_playing(&tiles->anims[i])) {
-            if (tiles_play(g, tiles, i, t)) tiles->ended = i + 1;
-        } else if (tiles->ended == i + 1) {
-            if (g->redraw) tiles->ended = 0;
+            if (tiles_play(g, tiles, i, t)) tiles->ended |= 1u << i;
+        } else if (tiles->ended & 1u << i) {
+            if (g->redraw) tiles->ended &= ~(1u << i);
             else tiles_draw(tiles, i, t);
         }
     }
@@ -303,6 +350,11 @@ int tiles_hit(const Tiles *tiles, int x, int y)
 void tiles_start(Tiles *tiles, int tile, bool loop)
 {
     tiles_reset(tiles);
+    tiles_go(tiles, tile, loop);
+}
+
+void tiles_go(Tiles *tiles, int tile, bool loop)
+{
     anim_start(&tiles->anims[tile], tiles->sprites[tile]->count, SPRITE_FPS, loop);
 }
 

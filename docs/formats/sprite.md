@@ -60,6 +60,8 @@ Two other routines of the original matter:
   `((a & 0xF7DE) + (b & 0xF7DE)) >> 1` (0x459070). Mixed ones use half of each weight (0x459b10) **[disasm, oracle]**.
 - The routine for the clouds' foreground (0x4452c0) mixes runs of one colour as if both pixels were RGB555, although they are
   RGB565. The colours are visibly off and the port does the same **[disasm, oracle]**.
+- The routine for the curtain of task 24 (0x424c60) does that for all soft pixels, and where the colours differ from pixel to pixel it
+  takes the background's red from bits 6 to 10 (0x424e42). One pixel at the curtain's edge shows it; the port does the same **[disasm, oracle]**.
 
 On a full redraw a sprite is mixed with whatever was just drawn beneath it, so drawing one twice makes its soft edges darker
 ([Z04](../tasks/Z04.md)).
@@ -99,4 +101,4 @@ damaged places lie in sectors 89396–89910, 97548–97651 and 109900–110776 o
 made when the disc was copied **[hyp]**; a new copy would settle it. Damage in `WAV` files would go unnoticed.
 
 **Port rule:** a frame that does not decode is left out, and the picture before it stays. The original has no
-check and would draw garbage.
+check; on `DZ22L1D.SEQ` it crashes **[oracle]**.

@@ -138,3 +138,26 @@ Opened from the tree: with the tasks of `WALIZKA.SET` set and stop 0x475c30 poke
 | 16 | 78 of 79 (A), 73 of 74 (B) | Found: the pose after two speeches in a row. The last five shots of B were not saved |
 
 Not compared: the reminders, and repeat, again and new in these tasks.
+
+## Compared for M5, part 4: tasks 17–24 (2026-12-17)
+
+Same method. Shots that match no whole frame were looked up in parts.
+
+| Task | Equal shots | Notes |
+|---|---|---|
+| 17 | 46 of 49 (A), 76 of 79 (B) | |
+| 18 | 44 of 66 (A), 76 of 100 (B) | The rest has the figure without its body on a redraw (plan, R13), or parts at other frames |
+| 19 | 75 of 81 (A), 102 of 115 (B) | |
+| 20 | 61 of 77 (A, seed 1), 67 of 113 (B, seed 1), 72 of 109 (B, seed 3) | Overlapping parts; six leftover dark pixels under two places (R13) |
+| 21 | 47 of 52 (A), 47 of 50 (B) | |
+| 22 | 54 of 56 (A), 46 of 50 (B) | |
+| 23 | 59 of 61 (A), 53 of 54 (B) | Found: a missing animation leaves the figure in its last pose |
+| 24 | 112 of 118 (A), 44 of 50 (B) | Found: a third way of mixing colours, for the curtain ([sprite.md](../formats/sprite.md)) |
+
+The rest in 21–24 is the map, number tiles turning at another frame, and the figure without its body.
+
+The original crashes on the damaged `DZ22L1D.SEQ` (task 22 A). To get past it, the installed game in `work/` has `SEQ/DZ22L1D.SEQ` (a copy of
+`DZ22L1C.SEQ`) and `SEQ/DZ25L5.SEQ` (a copy of `DZ25L4B.SEQ`); it looks there before the disc. During these two speeches the figure
+cannot be compared. Delete both files to see the original as it is.
+
+Not compared: the reminders, and repeat, again and new in these tasks.

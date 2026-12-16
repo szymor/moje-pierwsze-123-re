@@ -106,7 +106,7 @@ static void draw_things(Game *g, Z15 *z, const SpriteTarget *t, bool in_front)
 static void draw_scene(Game *g, const SpriteTarget *still)
 {
     Z15 *z = g->screen;
-    const SpriteTarget here = { still->pixels, still->pixels, still->w, still->h, false, false };
+    const SpriteTarget here = { still->pixels, still->pixels, still->w, still->h, FAULT_NONE, false };
     if (z->stage_shown) sprite_draw(&z->stage, 0, &here, 0, 0);
     if (z->panel_shown) sprite_draw(&z->panel, 0, &here, 0, 0);
     draw_things(g, z, still, false);
@@ -371,7 +371,7 @@ static void draw(Game *g, const SpriteTarget *t)
 {
     Z15 *z = g->screen;
     /* Who walks past mixes with what is already in the frame, the figure too. */
-    const SpriteTarget over = { t->pixels, t->pixels, t->w, t->h, t->shifted_runs, t->half };
+    const SpriteTarget over = { t->pixels, t->pixels, t->w, t->h, t->fault, t->half };
     task_draw(g, &z->task, t);
     draw_things(g, z, t, true);
     if (z->stage_shown) {

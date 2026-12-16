@@ -147,7 +147,7 @@ static void unload(Game *g)
 static void draw_scene(Game *g, const SpriteTarget *still)
 {
     Z06 *z = g->screen;
-    const SpriteTarget here = { still->pixels, still->pixels, still->w, still->h, false, false };
+    const SpriteTarget here = { still->pixels, still->pixels, still->w, still->h, FAULT_NONE, false };
     if (!z->panel_shown) return;
     sprite_draw(&z->panel, z->panel_frame, &here, 0, 0);
     if (!z->panel_frame && z->tiles_shown) tiles_draw_resting(&z->tiles, &here);
@@ -195,7 +195,7 @@ static void step_mixing(Game *g, Z06 *z, const SpriteTarget *t)
 {
     Task *task = &z->task;
     if (task->step >= MIX && task->step < MIX + MIX_STEPS) {
-        const SpriteTarget here = { t->pixels, t->pixels, t->w, t->h, false, false };
+        const SpriteTarget here = { t->pixels, t->pixels, t->w, t->h, FAULT_NONE, false };
         if (task->step == MIX) audio_play(&g->audio, "DS10", VOLUME_FULL);
         int k = ++task->step - MIX;
         SDL_Point old[THINGS];

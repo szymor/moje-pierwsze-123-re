@@ -92,7 +92,7 @@ static void done(Game *g, Z11 *z)
         SDL_snprintf(name, sizeof name, "DEND%d", task->count);
         audio_play(&g->audio, name, VOLUME_FULL);
     }
-    sprite_free(&task->figure);
+    task_remove_figure(task);
     task->name[0] = '\0';
     start_phase(g, z, OUTCOME, START);
 }
@@ -138,7 +138,7 @@ static void unload(Game *g)
 static void draw_scene(Game *g, const SpriteTarget *still)
 {
     Z11 *z = g->screen;
-    const SpriteTarget here = { still->pixels, still->pixels, still->w, still->h, false, false };
+    const SpriteTarget here = { still->pixels, still->pixels, still->w, still->h, FAULT_NONE, false };
     if (z->panel_shown) sprite_draw(&z->panel, 0, &here, 0, 0);
     for (int i = 0; i < 2; i++)
         if (z->fives_shown[i]) sprite_draw(&z->fives[i], 0, &here, 0, 0);

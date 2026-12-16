@@ -101,7 +101,7 @@ static void unload(Game *g)
 static void draw_scene(Game *g, const SpriteTarget *still)
 {
     Z04 *z = g->screen;
-    const SpriteTarget here = { still->pixels, still->pixels, still->w, still->h, false, false };
+    const SpriteTarget here = { still->pixels, still->pixels, still->w, still->h, FAULT_NONE, false };
     if (z->panel_shown) sprite_draw(&z->panel, 0, &here, 0, 0);
     if (z->open_shown) sprite_draw(&z->open, 0, &here, 0, 0);
     if (z->panel_shown) tiles_draw_resting(&z->tiles, &here);
@@ -207,7 +207,7 @@ static void step_asked(Game *g, Z04 *z, const SpriteTarget *t)
 /* In mode B the result draws the balls again over themselves, so that their soft edges get darker (0x415eb0). */
 static void draw_result(Z04 *z, const SpriteTarget *t)
 {
-    const SpriteTarget here = { t->pixels, t->pixels, t->w, t->h, false, false };
+    const SpriteTarget here = { t->pixels, t->pixels, t->w, t->h, FAULT_NONE, false };
     for (int i = 0; !z->task.mode_a && i < z->task.count; i++) draw_ball(z, i, &here);
 }
 
@@ -326,7 +326,7 @@ static void second(Game *g)
     Task *task = &((Z04 *)g->screen)->task;
     task_second(g, task);
     if (task->phase != COUNT || task->seconds != 30) return;
-    /* Neither animation is on the disc, so the figure disappears while this is said. */
+    /* Neither animation is on the disc, so the figure keeps its pose while this is said. */
     if (task->mode_a) task_speak(g, task, "8n", "DLS5");
     else task_speak(g, task, "Z4DSL1", "DLS1");
     task->seconds = 0;

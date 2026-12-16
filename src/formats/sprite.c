@@ -148,10 +148,10 @@ static Uint16 blend(unsigned under, unsigned over, unsigned alpha)
     return (Uint16)(r >> 3 << 11 | g >> 2 << 5 | b >> 3);
 }
 
-/* The same with both pixels taken for RGB555, a fault in one of the original's routines. */
-static Uint16 blend_shifted(unsigned under, unsigned over, unsigned alpha)
+static Uint16 blend_as(SpriteFault fault, bool one_colour, unsigned under, unsigned over, unsigned alpha)
 {
-    unsigned r = mix(under >> 10 & 31, over >> 10 & 31, alpha);
+    if (fault == FAULT_NONE || (fault == FAULT_RUNS && !one_colour)) return blend(under, over, alpha);
+    unsigned r = mix(under >> (one_colour ? 10 : 6) & 31, over >> 10 & 31, alpha);
     unsigned g = mix(under >> 5 & 31, over >> 5 & 31, alpha);
     unsigned b = mix(under & 31, over & 31, alpha);
     return (Uint16)(r >> 3 << 11 | g >> 2 << 5 | b >> 3);
@@ -192,9 +192,7 @@ static void paint(const Sprite *s, const SpriteFrame *f, const Uint8 *p, const S
                     } else {
                         t->pixels[at] = !alpha         ? t->background[at]
                                         : alpha == 255 ? (Uint16)over
-                                        : t->shifted_runs && !run.step
-                                            ? blend_shifted(t->background[at], over, (unsigned)alpha)
-                                            : blend(t->background[at], over, (unsigned)alpha);
+                                        : blend_as(t->fault, !run.step, t->background[at], over, (unsigned)alpha);
                     }
                 }
             }

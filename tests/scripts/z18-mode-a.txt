@@ -1,0 +1,90 @@
+# Task 18 in mode A. Seed 18.
+until phase=0 step=203
+wait 30
+click 60 455
+move 300 478
+wait 10
+until phase=1 step=200
+wait 30
+click 167 353
+move 300 478
+wait 30
+click 438 353
+move 300 478
+wait 35
+click 343 353
+move 300 478
+wait 35
+click 253 353
+move 300 478
+wait 35
+click 167 353
+move 300 478
+wait 35
+click 66 342
+move 300 478
+wait 35
+click 64 252
+move 300 478
+wait 35
+click 61 168
+move 300 478
+wait 35
+click 70 77
+move 300 478
+wait 35
+click 163 67
+move 300 478
+wait 35
+click 251 66
+move 300 478
+wait 35
+click 339 67
+move 300 478
+wait 35
+click 434 67
+move 300 478
+wait 35
+until phase=1 step=400
+wait 30
+click 258 165
+move 300 478
+wait 35
+click 301 157
+move 300 478
+wait 35
+click 210 229
+move 300 478
+wait 35
+click 301 232
+move 300 478
+wait 35
+click 337 259
+move 300 478
+wait 35
+click 391 212
+move 300 478
+wait 35
+click 201 166
+move 300 478
+wait 35
+click 155 200
+move 300 478
+wait 35
+click 424 181
+move 300 478
+wait 35
+click 252 256
+move 300 478
+wait 35
+click 244 208
+move 300 478
+wait 35
+click 359 170
+move 300 478
+wait 35
+click 333 188
+move 300 478
+wait 35
+until phase=999
+expect mode=A

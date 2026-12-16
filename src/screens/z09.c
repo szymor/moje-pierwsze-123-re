@@ -57,7 +57,7 @@ static void draw_things(Z09 *z, const SpriteTarget *t)
 static void draw_scene(Game *g, const SpriteTarget *still)
 {
     Z09 *z = g->screen;
-    const SpriteTarget here = { still->pixels, still->pixels, still->w, still->h, false, false };
+    const SpriteTarget here = { still->pixels, still->pixels, still->w, still->h, FAULT_NONE, false };
     if (z->panel_shown) {
         sprite_draw(&z->panel, 0, &here, 0, 0);
         tiles_draw_resting(&z->tiles, &here);
@@ -132,7 +132,7 @@ static void step_outcome(Game *g, Z09 *z)
 static void draw(Game *g, const SpriteTarget *t)
 {
     Z09 *z = g->screen;
-    const SpriteTarget here = { t->pixels, t->pixels, t->w, t->h, t->shifted_runs, t->half };
+    const SpriteTarget here = { t->pixels, t->pixels, t->w, t->h, t->fault, t->half };
     task_draw(g, &z->task, t);
     if (z->panel_shown) tiles_draw_moving(g, &z->tiles, t);
     switch (z->task.phase) {

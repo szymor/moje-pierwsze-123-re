@@ -248,7 +248,7 @@ static bool case_mouse(Game *g, Map *r, MouseCode code, int x, int y)
 
 static void draw_case(Game *g, Map *r, const SpriteTarget *t)
 {
-    SpriteTarget top = { t->pixels, t->background, SCREEN_W, CASE_H, false, false };
+    SpriteTarget top = { t->pixels, t->background, SCREEN_W, CASE_H, FAULT_NONE, false };
     SDL_memcpy(t->pixels, t->background, (size_t)SCREEN_W * CASE_H * sizeof *t->pixels);
     sprite_draw(&g->buttons[BUTTON_PANEL].sprite, 0, &top, 0, 0);
     top.background = top.pixels; /* the cases mix with the panel */
@@ -291,7 +291,7 @@ static void draw(Game *g, const SpriteTarget *t)
     SpriteTarget view = { t->pixels, t->pixels, SCREEN_W, VIEW_H, r->class->foreground, false };
     if (r->class->foreground)
         sprite_draw(foreground < 0 ? &r->on_the_way : &r->pictures[foreground], 0, &view, -r->x, -r->y);
-    view.shifted_runs = false;
+    view.fault = FAULT_NONE;
     int frame = r->walk.frame;
 
     if (r->walking && frame == r->walk.count - 1 && anim_playing(&r->walk)) {

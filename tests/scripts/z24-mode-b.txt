@@ -1,0 +1,41 @@
+# Task 24 in mode B. Seed 24.
+until phase=0 step=103
+wait 30
+click 155 447
+move 300 478
+wait 10
+until phase=2 step=250
+wait 20
+press 242 172
+move 400 360
+wait 20
+release 400 360
+move 300 478
+wait 30
+until phase=2 step=550
+wait 20
+click 386 172
+move 300 478
+wait 30
+until phase=2 step=650
+wait 20
+click 330 120
+move 300 478
+wait 10
+until phase=2 step=550
+wait 20
+click 170 172
+move 300 478
+wait 30
+until phase=2 step=650
+wait 20
+click 330 120
+move 300 478
+wait 10
+until phase=2 step=550
+wait 20
+click 242 172
+move 300 478
+wait 30
+until phase=2 step=250
+expect mode=B

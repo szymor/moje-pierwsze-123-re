@@ -144,7 +144,7 @@ static void draw_things_before(Game *g, Z07 *z, const SpriteTarget *t)
 static void draw_scene(Game *g, const SpriteTarget *still)
 {
     Z07 *z = g->screen;
-    const SpriteTarget here = { still->pixels, still->pixels, still->w, still->h, false, false };
+    const SpriteTarget here = { still->pixels, still->pixels, still->w, still->h, FAULT_NONE, false };
     for (int i = z->placed - 1; i >= 0; i--) {
         const Thing *a = &z->things[z->order[i]];
         SpriteTarget t = here;
