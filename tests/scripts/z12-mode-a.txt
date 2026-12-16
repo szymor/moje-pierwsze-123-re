@@ -1,0 +1,44 @@
+# Task 12 in mode A. Seed 5.
+until phase=0 step=200
+wait 60
+press 53 329
+move 200 280
+wait 20
+move 430 280
+wait 20
+release 430 280
+move 300 478
+wait 100
+until step=200
+wait 30
+press 148 342
+move 200 200
+release 200 200
+move 300 478
+wait 60
+press 148 342
+move 200 300
+wait 20
+move 430 300
+wait 20
+release 430 300
+move 300 478
+until phase=-2
+until phase=1
+wait 30
+click 64 455
+move 300 478
+until phase=2 step=0
+wait 30
+click 79 22
+move 300 478
+wait 60
+click 79 22
+move 300 478
+wait 30
+until phase=2
+wait 60
+click 299 17
+move 300 478
+until phase=999
+expect mode=A

@@ -120,3 +120,21 @@ the port's script did not reach at that moment, or the map.
 | 8 | 24 of 27 (A), 24 of 25 (B) | |
 
 Not compared: the reminders, and buttons 3 and 4 (repeat, again) in tasks 2–8.
+
+## Compared for M5, part 3: tasks 9–16 (2026-12-16)
+
+Opened from the tree: with the tasks of `WALIZKA.SET` set and stop 0x475c30 poked, then a click on the stop. Seed 5 in tasks
+9–14, 3340 in 15 and 16. Parts that move independently were compared as separate parts of the picture.
+
+| Task | Equal shots | Notes |
+|---|---|---|
+| 9 | All from phase 2 to the end | Before: the figure loses its body on a redraw (plan, R13), equal outside it |
+| 10 | 62 of 72 | |
+| 11 | 129 of 135 (A, then B), 65 of 67 (B, then A) | |
+| 12 | 57 of 59 (A), 57 of 59 (B) | With a missed drop and two mistakes |
+| 13 | 75 of 76 (A), 75 of 76 (B) | |
+| 14 | 32 of 33 (A), 49 of 55 (B) | Three animals apart |
+| 15 | 110 of 115 (A), 106 of 115 (B) | Figure, stage and one tile apart; the walker leaves traces in the original |
+| 16 | 78 of 79 (A), 73 of 74 (B) | Found: the pose after two speeches in a row. The last five shots of B were not saved |
+
+Not compared: the reminders, and repeat, again and new in these tasks.

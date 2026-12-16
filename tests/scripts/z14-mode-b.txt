@@ -1,0 +1,110 @@
+# Task 14 in mode B. Seed 5.
+until phase=-2
+until phase=0 step=104
+wait 60
+click 158 455
+move 300 478
+until phase=1
+until phase=1 step=0
+wait 60
+press 10 367
+move 200 150
+wait 20
+release 200 150
+move 300 478
+wait 60
+press 10 367
+move 310 345
+wait 20
+release 310 345
+move 300 478
+wait 60
+press 24 367
+move 310 345
+wait 20
+release 310 345
+move 300 478
+wait 60
+press 38 367
+move 310 345
+wait 20
+release 310 345
+move 300 478
+wait 60
+press 52 367
+move 310 345
+wait 20
+release 310 345
+move 300 478
+wait 60
+press 66 367
+move 310 345
+wait 20
+release 310 345
+move 300 478
+wait 60
+wait 30
+until phase=1 step=4
+wait 30
+press 66 367
+move 450 340
+wait 20
+release 450 340
+move 300 478
+wait 60
+press 80 367
+move 450 340
+wait 20
+release 450 340
+move 300 478
+wait 60
+press 94 367
+move 450 340
+wait 20
+release 450 340
+move 300 478
+wait 60
+press 108 367
+move 450 340
+wait 20
+release 450 340
+move 300 478
+wait 60
+press 122 367
+move 556 340
+wait 20
+release 556 340
+move 300 478
+wait 60
+press 136 367
+move 556 340
+wait 20
+release 556 340
+move 300 478
+wait 60
+press 150 367
+move 556 340
+wait 20
+release 556 340
+move 300 478
+wait 60
+press 164 367
+move 556 340
+wait 20
+release 556 340
+move 300 478
+wait 60
+until phase=1 step=200
+wait 60
+click 79 21
+move 300 478
+wait 60
+click 79 21
+move 300 478
+wait 30
+until phase=1
+wait 60
+click 517 21
+move 300 478
+until phase=999
+expect mode=B

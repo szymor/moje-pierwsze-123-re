@@ -7,7 +7,7 @@
 
 #include <SDL3/SDL_rect.h>
 
-enum { PHASE_SPEAK = -1, PHASE_INTRODUCE = -2, PHASE_FINISHED = 999 };
+enum { PHASE_SPEAK = -1, PHASE_INTRODUCE = -2, PHASE_PARTS = -3, PHASE_FINISHED = 999 };
 
 enum { COMMAND_MODE_A = 0x159, COMMAND_MODE_B, COMMAND_REPEAT, COMMAND_AGAIN, COMMAND_NEW, COMMAND_BACK };
 
@@ -16,6 +16,14 @@ enum { TASK_BUTTONS = 6, KEEP = -1 };
 /* The phases that most tasks have. */
 enum { GUESS, GUESSED, COUNT, RESULT };
 enum { START = 100, CHOOSE = 200 };
+
+/* One part of a longer explanation: frames from-to of an animation, with a recording. Without an animation the last
+ * one goes on. Unless from < to, or to is -1 for the end, the picture stands still until the recording is over. The
+ * list ends with both at -1. */
+typedef struct {
+    const char *anim, *sound;
+    int from, to;
+} TaskPart;
 
 typedef struct {
     int phase, step;
@@ -29,11 +37,14 @@ typedef struct {
     Anim anim;
     SpriteLayer layer;
     char name[16];        /* the figure's animation, "" if none */
+    bool name_spoken;     /* it came with task_speak() */
 
     int saved_phase, saved_step;
     char saved_name[16], speak_anim[16], speak_sound[16];
     ButtonState saved_buttons[TASK_BUTTONS];
     int blink;
+    const TaskPart *part;
+    bool part_waits;      /* for the last recording */
 } Task;
 
 bool task_load(Game *g, Task *t);
@@ -41,13 +52,16 @@ void task_free(Task *t);
 void task_play(Game *g, Task *t, const char *name, bool moving); /* SEQ/name.SEQ for the figure */
 /* Speech and the figure's animation are over, and the picture is up to date (0x43d2f0). */
 bool task_done(const Game *g, const Task *t);
-/* 1 on, 0 off, KEEP as it is. */
 void task_replay(Game *g, Task *t); /* the figure's animation once more */
 /* Like task_done(), but the figure stops one frame before its last (0x43d380 with -2). */
 bool task_nearly_done(const Game *g, Task *t);
+bool task_done_at(const Game *g, Task *t, int frame); /* the same with another frame to stop at */
+/* 1 on, 0 off, KEEP as it is. */
 void task_set_buttons(Game *g, int b1, int b2, int b3, int b4, int b5, int b6);
 void task_speak(Game *g, Task *t, const char *anim, const char *sound); /* then go on where it was */
 void task_introduce_modes(Game *g, Task *t);
+void task_hide_modes(Game *g); /* for tasks without modes */
+void task_play_parts(Game *g, Task *t, const TaskPart *parts); /* then go on where it was */
 bool task_mouse(Game *g, Task *t, MouseCode code, int x, int y);
 void task_second(Game *g, Task *t); /* counts, and goes back to the map after the end */
 void task_draw(Game *g, Task *t, const SpriteTarget *target);
@@ -73,12 +87,15 @@ typedef struct {
     int count;
     Sprite *sprites[MOST_TILES];
     Anim anims[MOST_TILES];
+    int ended; /* 1 + the tile that has just moved, 0 if none */
 } Tiles;
 
 void tiles_reset(Tiles *tiles);
 void tiles_draw_resting(Tiles *tiles, const SpriteTarget *t);
 /* Draw the pressed one, the task's step. True when it has ended. */
 bool tiles_play(Game *g, Tiles *tiles, int tile, const SpriteTarget *t);
+/* Draw those that move, and go on with them. One that has ended stays on top until the next full redraw. */
+void tiles_draw_moving(Game *g, Tiles *tiles, const SpriteTarget *t);
 void tiles_draw(Tiles *tiles, int tile, const SpriteTarget *t);
 int tiles_hit(const Tiles *tiles, int x, int y); /* -1 if none */
 void tiles_start(Tiles *tiles, int tile, bool loop); /* the others stop */

@@ -1,0 +1,14 @@
+# Task 9. Seed 5.
+until phase=2
+wait 60
+click 33 21
+move 300 478
+wait 120
+click 79 22
+move 300 478
+until phase=2
+wait 60
+click 344 32
+move 300 478
+until phase=999
+expect screen=90

@@ -67,7 +67,7 @@ tools/ghidra/setup.sh "Moje pierwsze 1 2 3.iso"
 
 Layout: `src/vfs/` (the disc), `src/formats/` (one reader per format), `src/tool/` (`mp123tool`, headless),
 `src/engine/` (one step per frame, no clock, no window), `src/screens/` (a file per
-screen or task; `task.c` is what tasks share), `src/player/` (`mp123`: window, viewer, script runner),
+screen or task; `task.c` is what tasks share, `carry.c` what 12 and 13 share), `src/player/` (`mp123`: window, viewer, script runner),
 `tests/` (hand-made data; `tests/scripts/` play the game and need the disc), `tools/mp123fmt.py` (reference
 reader), `tools/oracle/` (the original under Wine). Every format gets a Python and a C reader whose dumps must be
 identical; add new dumps to `tools/check`.

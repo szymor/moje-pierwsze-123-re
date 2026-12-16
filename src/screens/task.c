@@ -36,6 +36,7 @@ void task_play(Game *g, Task *t, const char *name, bool moving)
     anim_start(&t->anim, t->figure.count, moving ? SPRITE_FPS : 0, false);
     sprite_layer_clear(&t->figure, &t->layer);
     SDL_strlcpy(t->name, copy, sizeof t->name);
+    t->name_spoken = false;
     game_post(g, COMMAND_REDRAW);
 }
 
@@ -50,12 +51,14 @@ void task_replay(Game *g, Task *t)
     game_post(g, COMMAND_REDRAW);
 }
 
-bool task_nearly_done(const Game *g, Task *t)
+bool task_done_at(const Game *g, Task *t, int frame)
 {
-    if (t->anim.frame != t->anim.count - 2 && anim_playing(&t->anim)) return false;
+    if (t->anim.frame != frame && anim_playing(&t->anim)) return false;
     t->anim.step = 0;
     return !audio_playing(&g->audio);
 }
+
+bool task_nearly_done(const Game *g, Task *t) { return task_done_at(g, t, t->anim.count - 2); }
 
 void task_set_buttons(Game *g, int b1, int b2, int b3, int b4, int b5, int b6)
 {
@@ -63,6 +66,8 @@ void task_set_buttons(Game *g, int b1, int b2, int b3, int b4, int b5, int b6)
     for (int i = 0; i < TASK_BUTTONS; i++)
         if (on[i] != KEEP) button_set(&g->buttons[i], on[i] ? BUTTON_NORMAL : BUTTON_OFF);
 }
+
+void task_hide_modes(Game *g) { g->buttons[0].hidden = g->buttons[1].hidden = true; }
 
 static void interrupt(Game *g, Task *t, int phase)
 {
@@ -90,6 +95,9 @@ void task_speak(Game *g, Task *t, const char *anim, const char *sound)
     interrupt(g, t, PHASE_SPEAK);
     SDL_strlcpy(t->speak_anim, anim, sizeof t->speak_anim);
     SDL_strlcpy(t->speak_sound, sound, sizeof t->speak_sound);
+    /* The original remembers where the name is, not what it is, and the new name has just gone to the same place. So
+     * after a speech that follows another one the figure keeps its last pose (0x43d840). */
+    if (t->name_spoken) SDL_strlcpy(t->saved_name, anim, sizeof t->saved_name);
 }
 
 void task_introduce_modes(Game *g, Task *t) { interrupt(g, t, PHASE_INTRODUCE); }
@@ -100,7 +108,8 @@ static void step_speak(Game *g, Task *t)
     if (t->step == 0) {
         t->step = 1;
         task_play(g, t, t->speak_anim, true);
-        audio_play(&g->audio, t->speak_sound, VOLUME_FULL);
+        t->name_spoken = true;
+        if (t->speak_sound[0]) audio_play(&g->audio, t->speak_sound, VOLUME_FULL);
     } else {
         resume(g, t);
     }
@@ -127,9 +136,52 @@ static void step_introduce(Game *g, Task *t)
     }
 }
 
+static bool part_moves(const TaskPart *p) { return p->from < p->to || p->to == -1; }
+
+static void start_part(Game *g, Task *t)
+{
+    const TaskPart *p = t->part;
+    if (!p->anim && !p->sound && p->from == -1 && p->to == -1) {
+        t->anim.step = 0;
+        t->phase = t->saved_phase;
+        t->step = t->saved_step;
+        return;
+    }
+    if (p->anim) task_play(g, t, p->anim, true);
+    anim_go_to(&t->anim, p->from);
+    anim_set_rate(&t->anim, part_moves(p) ? SPRITE_FPS : 0);
+    if (p->sound) audio_play(&g->audio, p->sound, VOLUME_FULL);
+}
+
+void task_play_parts(Game *g, Task *t, const TaskPart *parts)
+{
+    t->saved_phase = t->phase;
+    t->saved_step = t->step;
+    t->phase = PHASE_PARTS;
+    t->part = parts;
+    t->part_waits = false;
+    start_part(g, t);
+}
+
+/* A part that stands still starts when the recording before it is over; the original does nothing else meanwhile
+ * (0x43c240). */
+static void step_parts(Game *g, Task *t)
+{
+    if (!t->part_waits) {
+        if (!task_done(g, t) && t->part->to != t->anim.frame) return;
+        t->part++;
+        t->part_waits = !part_moves(t->part) || t->part->from == -1;
+        if (t->part_waits) t->anim.step = 0;
+        game_post(g, COMMAND_REDRAW);
+    }
+    if (t->part_waits && audio_playing(&g->audio)) return;
+    t->part_waits = false;
+    start_part(g, t);
+}
+
 bool task_mouse(Game *g, Task *t, MouseCode code, int x, int y)
 {
-    if (code == MOUSE_RIGHT_DOWN && !task_done(g, t)) {
+    if (code == MOUSE_RIGHT_DOWN && !task_done(g, t) && t->phase != PHASE_PARTS) {
         t->anim.step = 0;
         audio_stop(&g->audio);
     }
@@ -154,6 +206,7 @@ void task_draw(Game *g, Task *t, const SpriteTarget *target)
     }
     if (t->phase == PHASE_SPEAK) step_speak(g, t);
     else if (t->phase == PHASE_INTRODUCE) step_introduce(g, t);
+    else if (t->phase == PHASE_PARTS) step_parts(g, t);
 }
 
 void task_finish(Game *g, Task *t)
@@ -207,6 +260,19 @@ void task_scatter(Game *g, SDL_Point *places, int i, SDL_Rect area, int w, int h
 void tiles_reset(Tiles *tiles)
 {
     for (int i = 0; i < tiles->count; i++) anim_start(&tiles->anims[i], tiles->sprites[i]->count, 0, false);
+    tiles->ended = 0;
+}
+
+void tiles_draw_moving(Game *g, Tiles *tiles, const SpriteTarget *t)
+{
+    for (int i = 0; i < tiles->count; i++) {
+        if (anim_playing(&tiles->anims[i])) {
+            if (tiles_play(g, tiles, i, t)) tiles->ended = i + 1;
+        } else if (tiles->ended == i + 1) {
+            if (g->redraw) tiles->ended = 0;
+            else tiles_draw(tiles, i, t);
+        }
+    }
 }
 
 void tiles_draw(Tiles *tiles, int tile, const SpriteTarget *t)
