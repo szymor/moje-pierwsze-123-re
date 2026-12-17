@@ -2,6 +2,7 @@
 set(CMAKE_SYSTEM_NAME Windows)
 set(CMAKE_SYSTEM_PROCESSOR x86_64)
 set(CMAKE_C_COMPILER x86_64-w64-mingw32-gcc)
+set(CMAKE_CXX_COMPILER x86_64-w64-mingw32-g++) # for building SDL
 set(CMAKE_RC_COMPILER x86_64-w64-mingw32-windres)
 # FFmpeg for the videos comes from "tools/build-ffmpeg.sh windows", or the system. Without one, no videos.
 get_filename_component(FFMPEG_WINDOWS "${CMAKE_CURRENT_LIST_DIR}/../third_party/ffmpeg-windows" ABSOLUTE)
