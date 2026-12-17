@@ -203,7 +203,7 @@ static void step_opening(Game *g, Z24 *z, const SpriteTarget *t)
     }
 }
 
-static void tell(Game *g, Task *task, const char *anim, const char *sound)
+static void speak(Game *g, Task *task, const char *anim, const char *sound)
 {
     task_play(g, task, anim, true);
     if (sound) audio_play(&g->audio, sound, VOLUME_FULL);
@@ -230,7 +230,7 @@ static void figure_guesses(Game *g, Z24 *z)
     z->guess = z->low + task_random(g, z->high - z->low + 1);
     SDL_snprintf(anim, sizeof anim, "Z25LS22%X", (unsigned)z->guess);
     SDL_snprintf(sound, sizeof sound, "DLS22_%d", z->guess);
-    tell(g, &z->task, anim, sound);
+    speak(g, &z->task, anim, sound);
     tiles_go(&z->tiles, z->guess - 1, true);
 }
 
@@ -274,8 +274,8 @@ static void explain_sign(Game *g, Z24 *z, int part)
     static const char *const names[] = { "DZ25L4A", "DZ25L4B", "DZ25L4C", "DZ25L4D" };
     z->signs_shown = true;
     if (part % 2 == 0) SDL_zeroa(z->sign_frame);
-    if (part == 0) tell(g, &z->task, names[0], names[0]);
-    else if (part % 2 == 1) tell(g, &z->task, names[part / 2 + 1], names[part / 2 + 1]);
+    if (part == 0) speak(g, &z->task, names[0], names[0]);
+    else if (part % 2 == 1) speak(g, &z->task, names[part / 2 + 1], names[part / 2 + 1]);
 }
 
 /* First button: the figure guesses, then the player. */
@@ -292,18 +292,18 @@ static void step_alone(Game *g, Z24 *z)
     if (step == 502 && anim_playing(&z->box_anim)) return;
     task->step++;
     switch (step) {
-    case 200: tell(g, task, "DZ25L2", "DZ25L2"); break;
+    case 200: speak(g, task, "DZ25L2", "DZ25L2"); break;
     case 201:
-    case 806: tell(g, task, "Z25_8O", NULL); break;
+    case 806: speak(g, task, "Z25_8O", NULL); break;
     case 202:
     case 807: let_play(g, z, PUT_IN); break;
     case 300:
         buttons_off(g);
-        tell(g, task, "Z25_8P", NULL);
+        speak(g, task, "Z25_8P", NULL);
         break;
-    case 301: tell(g, task, "DZ25L3", "DZ25L3"); break;
+    case 301: speak(g, task, "DZ25L3", "DZ25L3"); break;
     case 302:
-    case 403: tell(g, task, "Z25_8K", NULL); break;
+    case 403: speak(g, task, "Z25_8K", NULL); break;
     case 303:
     case 404: figure_guesses(g, z); break;
     case 304: case 305: case 306: case 307: case 308: case 309: case 310: explain_sign(g, z, step - 304); break;
@@ -316,15 +316,15 @@ static void step_alone(Game *g, Z24 *z)
     case 907: task->step = CHOOSE_SIGN; break;
     case 400:
         buttons_off(g);
-        tell(g, task, "Z25_8A", NULL);
+        speak(g, task, "Z25_8A", NULL);
         break;
     case 401:
         tiles_reset(&z->tiles);
-        tell(g, task, "DZ25L5", "DZ25L5");
+        speak(g, task, "DZ25L5", "DZ25L5");
         break;
     case RIGHT:
         buttons_off(g);
-        tell(g, task, "Z25_8A", NULL);
+        speak(g, task, "Z25_8A", NULL);
         break;
     case 501: open_box(g, z, "DZ25L6"); break;
     case 503: task_say(g, task, "Z25_8D", "DS3"); break;
@@ -346,7 +346,7 @@ static void step_alone(Game *g, Z24 *z)
         task->count = 1 + task_random(g, NUMBERS);
         let_play(g, z, GUESS_NUMBER);
         break;
-    case 601: tell(g, task, "Z25_8A", NULL); break;
+    case 601: speak(g, task, "Z25_8A", NULL); break;
     case 805:
         tiger_comes(z);
         task_say(g, task, "DZ25L11", "DZ25L11");
@@ -361,7 +361,7 @@ static void step_two_players(Game *g, Z24 *z)
     Task *task = &z->task;
     int step = task->step++;
     switch (step) {
-    case 200: tell(g, task, "Z25_8A", NULL); break;
+    case 200: speak(g, task, "Z25_8A", NULL); break;
     case 201: task_say(g, task, "DZ25L12", "DZ25L12"); break;
     case 202:
     case 807:
@@ -370,7 +370,7 @@ static void step_two_players(Game *g, Z24 *z)
         break;
     case 300:
         buttons_off(g);
-        tell(g, task, "Z25_8B", NULL);
+        speak(g, task, "Z25_8B", NULL);
         break;
     case 301: task_say(g, task, "Z25DLS21", "DLS21"); break;
     case 302: task_say(g, task, "Z25DLS27", "DLS27"); break;
@@ -378,7 +378,7 @@ static void step_two_players(Game *g, Z24 *z)
         let_play(g, z, GUESS_NUMBER);
         task->seconds = 0;
         break;
-    case 601: tell(g, task, "Z25_8C", NULL); break;
+    case 601: speak(g, task, "Z25_8C", NULL); break;
     case 805:
         tiger_comes(z);
         task_say(g, task, "Z25DLS21", "DLS21");
@@ -414,12 +414,12 @@ static bool step_guessing(Game *g, Z24 *z)
         buttons_off(g);
         audio_play(&g->audio, "DS12", VOLUME_FULL);
         break;
-    case 701: tell(g, task, "Z25_8A", NULL); break;
+    case 701: speak(g, task, "Z25_8A", NULL); break;
     case 702: task_say(g, task, "Z25DLS27", "DLS27"); break;
     case 703: let_play(g, z, GUESS_NUMBER); break;
     case GUESSED_IT:
         buttons_off(g);
-        tell(g, task, "Z25_8B", NULL);
+        speak(g, task, "Z25_8B", NULL);
         break;
     case 801: open_box(g, z, "DZ25L10"); break;
     case 803: task_say(g, task, "Z25_8D", "DS3"); break;
@@ -460,7 +460,7 @@ static void step_playing(Game *g, Z24 *z)
         if (!task_done(g, task)) return;
         buttons_off(g);
         task->step = SHOWING;
-        if (task->mode_a) tell(g, task, "DZ25L1", "DZ25L1");
+        if (task->mode_a) speak(g, task, "DZ25L1", "DZ25L1");
     } else if (!step_guessing(g, z)) {
         if (task->mode_a) step_alone(g, z);
         else if (task_done(g, task)) step_two_players(g, z);
@@ -555,10 +555,10 @@ static bool choose_sign(Game *g, Z24 *z, MouseCode code, int x, int y)
     }
     if (sign < 0) return active;
     if (sign != (z->guess == task->count ? EQUAL : z->guess < task->count ? LESS : MORE)) {
-        tell(g, task, "Z25_8I", "DS2");
+        speak(g, task, "Z25_8I", "DS2");
         task_speak(g, task, "Z25DLS23", "DLS23");
     } else if (sign == EQUAL) {
-        tell(g, task, "Z25_8D", "DS3");
+        speak(g, task, "Z25_8D", "DS3");
         task->step = RIGHT;
     } else {
         audio_play(&g->audio, "DS12", VOLUME_FULL);

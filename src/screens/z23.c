@@ -231,7 +231,7 @@ static void say_number(Game *g, int number)
     audio_play(&g->audio, name, VOLUME_FULL);
 }
 
-static void tell(Game *g, Task *task, const char *anim, const char *sound)
+static void speak(Game *g, Task *task, const char *anim, const char *sound)
 {
     task_play(g, task, anim, true);
     if (sound) audio_play(&g->audio, sound, VOLUME_FULL);
@@ -255,31 +255,31 @@ static void step_with_figure(Game *g, Z23 *z)
     switch (task->step++) {
     case 100:
         task_set_buttons(g, 0, 0, 0, 0, 0, 0);
-        tell(g, task, "DZ23L1A", "DZ23L1A");
+        speak(g, task, "DZ23L1A", "DZ23L1A");
         shade(g, z, true, true);
         break;
     case 101:
-        tell(g, task, "DZ23L1B", "DZ23L1B");
+        speak(g, task, "DZ23L1B", "DZ23L1B");
         shade(g, z, false, false);
         share_out(g, z);
         break;
     case 102: task->step = 200; break;
     case 200:
-        tell(g, task, "DZ23L2", "DZ23L2");
+        speak(g, task, "DZ23L2", "DZ23L2");
         shade(g, z, false, false);
         break;
     case 201:
-        tell(g, task, "Z23_8C", NULL);
+        speak(g, task, "Z23_8C", NULL);
         shade(g, z, false, true);
         break;
     case 202:
-        tell(g, task, "DZ23L3", "DZ23L3");
+        speak(g, task, "DZ23L3", "DZ23L3");
         start_move(z, EXAMPLE);
         break;
     case 203:
     case 303: say_number(g, z->dominoes[z->moving].sum); break;
     case 204:
-        tell(g, task, "DZ23L4", "DZ23L4");
+        speak(g, task, "DZ23L4", "DZ23L4");
         shade(g, z, true, false);
         break;
     case 205:
@@ -290,25 +290,25 @@ static void step_with_figure(Game *g, Z23 *z)
             break;
         }
         task_set_buttons(g, 0, 0, 0, 0, 0, 0);
-        tell(g, task, "Z23_8D", "DS3");
+        speak(g, task, "Z23_8D", "DS3");
         break;
     case 301:
-        tell(g, task, "Z23_8M", NULL);
+        speak(g, task, "Z23_8M", NULL);
         shade(g, z, false, true);
         break;
     case 302:
         game_post(g, COMMAND_REDRAW);
         start_move(z, -1);
         break;
-    case 304: tell(g, task, "Z23_8M", "DZ23L4A"); break;
+    case 304: speak(g, task, "Z23_8M", "DZ23L4A"); break;
     case NONE_LEFT:
         shade(g, z, true, true);
         task_set_buttons(g, 0, 0, 0, 0, 0, 0);
-        tell(g, task, "Z23_8D", "DS3");
+        speak(g, task, "Z23_8D", "DS3");
         break;
-    case 401: tell(g, task, "Z23_8M", "DLS14"); break;
-    case 402: tell(g, task, "DZ23L6", "DZ23L6"); break;
-    case 403: tell(g, task, "Z23DLS9", "DLS9"); break;
+    case 401: speak(g, task, "Z23_8M", "DLS14"); break;
+    case 402: speak(g, task, "DZ23L6", "DZ23L6"); break;
+    case 403: speak(g, task, "Z23DLS9", "DLS9"); break;
     case 404: task_set_buttons(g, 1, 1, 0, 0, 1, 1); break;
     default: break;
     }
@@ -323,11 +323,11 @@ static void step_two_players(Game *g, Z23 *z)
     case 100:
         shade(g, z, false, false);
         task_set_buttons(g, 0, 0, 0, 0, 0, 0);
-        tell(g, task, "Z23_8A", NULL);
+        speak(g, task, "Z23_8A", NULL);
         break;
     case 101:
         share_out(g, z);
-        tell(g, task, "DZ23L7", "DZ23L7");
+        speak(g, task, "DZ23L7", "DZ23L7");
         break;
     case 102: let_play(g, z, 0); break;
     case PLAY_B + PLACED:
@@ -336,17 +336,17 @@ static void step_two_players(Game *g, Z23 *z)
             break;
         }
         task_set_buttons(g, 0, 0, 0, 0, 0, 0);
-        tell(g, task, "Z23_8D", "DS3");
+        speak(g, task, "Z23_8D", "DS3");
         break;
-    case 201: tell(g, task, "Z23DLS21", "DLS21"); break;
+    case 201: speak(g, task, "Z23DLS21", "DLS21"); break;
     case 202: let_play(g, z, !z->turn); break;
     case NONE_LEFT:
         shade(g, z, false, false);
         task_set_buttons(g, 0, 0, 0, 0, 0, 0);
-        tell(g, task, "Z23_8B", NULL);
+        speak(g, task, "Z23_8B", NULL);
         break;
-    case 401: tell(g, task, "Z23_8D", "DS3"); break;
-    case 402: tell(g, task, "DZ23L8", "DZ23L8"); break;
+    case 401: speak(g, task, "Z23_8D", "DS3"); break;
+    case 402: speak(g, task, "DZ23L8", "DZ23L8"); break;
     case 403: task_set_buttons(g, 1, 1, 0, 0, 1, 1); break;
     default: break;
     }
