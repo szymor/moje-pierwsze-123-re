@@ -29,6 +29,7 @@ and trade-offs, not answers:
 2. Never commit or ship the original's assets, extracted data, screenshots or RE databases (§1, §9).
    One exception: a few unscaled screenshots may be quoted in the RE documentation to illustrate the
    analysis, each credited to the rights holder; never in packages, tests or runtime data (§1).
+   The owner used it for the README screenshots in `docs/screenshots/` (PORTING_PLAN.md §1); add no others.
 3. Reimplement from written-down rules; never translate decompiled code (§1).
 4. Label every claim with its evidence: decoded from data, traced in code (with address), or observed (§1).
 5. Code and data define behaviour; the running original only finds and confirms it. Never "fix" the port

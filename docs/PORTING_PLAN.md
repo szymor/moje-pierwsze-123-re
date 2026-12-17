@@ -20,7 +20,7 @@ The owner accepted the plan's defaults on 2026-12-15.
 | Target platforms | **Decided:** Linux x86-64 and Windows x86-64 only. No web/mobile builds, but keep their cheap constraints (guidelines §6). |
 | Fidelity bar | **Decided:** pixel-identical at 640×480; enhancements only as switchable port additions. |
 | Language / libraries / build | **Decided:** C17 + SDL3 + CMake; FFmpeg (LGPL build) only for the three intro AVIs. |
-| Quoted screenshots in RE docs (guidelines §1 rule 2 exception) | **Decided for now:** none, unless the owner says otherwise. |
+| Quoted screenshots in RE docs (guidelines §1 rule 2 exception) | **Decided:** owner exception for six unscaled screenshots of the port in `docs/screenshots/`, shown in `README.md` and credited to the rights holder. Nowhere else, never in packages, tests or runtime data. |
 | Intro videos | **Decided** (defaults accepted): link FFmpeg (libavcodec, LGPL, dynamic). See §6 risk R4. |
 | Licence of new code, packaging, release | **Packaging decided** (default accepted): Linux tarball and Windows zip, no AppImage. **Licence decided** 2026-12-17: MIT ([LICENSE](../LICENSE)), for the new code only. **Release decided** 2026-12-17: CI replaces one release, `latest`, after every push to master for which all jobs pass. |
 

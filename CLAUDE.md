@@ -11,6 +11,7 @@ Read first:
 Hard rules:
 - Never commit or package anything from the disc or derived from it: assets, screenshots, extracted resources,
   Ghidra databases, decompiled code. `extracted/`, `ghidra/`, `shots/`, `out/` and `work/` are ignored for this.
+  The only exception, by the owner: the README screenshots in `docs/screenshots/`. Add no others.
 - Write rules down from the disassembly, then write fresh code. Never translate decompiled code.
 - Label claims about the original with their evidence, using the plan's labels; cite function addresses.
 - Every change from the original is a switchable port addition, recorded in the plan.
