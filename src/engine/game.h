@@ -6,6 +6,7 @@
 #include "engine/audio.h"
 #include "engine/button.h"
 #include "engine/screen_size.h"
+#include "engine/video.h"
 #include "formats/img.h"
 #include "formats/pe.h"
 #include "formats/res.h"
@@ -19,7 +20,7 @@ enum { GAME_FPS = 60, VOLUME_FULL = 100 };
 enum { SCREEN_QUIT = -1, SCREEN_TRAIN = 1, SCREEN_ROAD, SCREEN_TREE, SCREEN_UPPER_TREE, SCREEN_CLOUDS, SCREEN_CREDITS,
        SCREEN_TITLE, SCREEN_TASK = 10 /* times the task's number */ };
 
-enum { COMMAND_REDRAW = 0x6D, COMMAND_NEXT = 0x6E };
+enum { COMMAND_REDRAW = 0x6D, COMMAND_NEXT = 0x6E, COMMAND_SKIP = -1 /* the port's: Esc during the videos */ };
 
 typedef enum { PROGRESS_NEVER, PROGRESS_OPENED, PROGRESS_FINISHED } Progress;
 
@@ -84,6 +85,9 @@ struct Game {
     int mask_number;
     Img mask;
 
+    Video *video;      /* lies over the picture, as the original's was a window of its own */
+    int video_x, video_y, video_steps;
+
     int mouse_x, mouse_y;
     bool mouse_active;
 
@@ -103,6 +107,8 @@ void game_close(Game *g); /* writes the settings and the progress */
 void game_step(Game *g);
 void game_mouse(Game *g, MouseCode code, int x, int y);
 void game_escape(Game *g);
+void game_switch_effects(Game *g);
+void game_switch_music(Game *g);
 /* The frame with the pointer, RGB565. */
 void game_output(const Game *g, Uint16 *out);
 void game_describe(Game *g, char *out, size_t size);
@@ -120,6 +126,10 @@ bool game_set_background(Game *g, const Img *img);
 bool game_is_map(int screen);
 int game_packed(const Game *g); /* valid bookmarks in the suitcase */
 void game_dissolve(Game *g);    /* from what is shown now to the scene as it is now */
+bool game_video(Game *g, const char *name, int x, int y); /* WSTEP/name.AVI with its sound */
+bool game_video_ended(const Game *g);
+bool game_on_video(const Game *g, int x, int y);
+void game_end_video(Game *g);
 void game_say_task(Game *g, int task); /* what is said on arriving at a task */
 
 #endif

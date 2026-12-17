@@ -70,12 +70,13 @@ Mouse codes given to a screen (0x457190): 1 move, 2 left pressed, 3 left release
 | 126 | Otherwise |
 | 123 | While a screen loads |
 | none | During a dissolve |
+| The system's | Over a video, which is a window of its own **[hyp]**; the port shows 126 |
 | 124, 125 | Never: 124 is loaded and not used, 125 not even loaded |
 
 Keyboard: Esc in a task goes back to the last menu (0x457110); elsewhere it does nothing. The accelerator table has
 one entry, **Ctrl+S**: effects and speech on or off (command 0x9c66 → 0x475c14). The EXE's menu with Ctrl+D, Ctrl+M,
 Alt+Enter and About is never shown and its commands have no code. Music can only be turned off in
-`MP123.CFG` **[disasm]**. The command works when sent to the window; Ctrl+S itself did nothing under Wine, reason unknown **[oracle]**.
+`MP123.CFG` **[disasm]**. The command only flips the switch: what is playing plays on (0x457040). It works when sent to the window; Ctrl+S itself did nothing under Wine, reason unknown **[oracle]**.
 
 ### Buttons (0x45e360, hit test 0x45da80)
 
@@ -88,10 +89,18 @@ When the pointer arrives on a button, its recording plays (`DLPG*`, `DLPM*`, `DL
 
 ## Videos and title (screen 7)
 
-Timer: 250 ms. `LOGO.AVI`, `PIOSENKA.AVI`, then `WSTEP.AVI` **only if `MP123.CFG` +24 is set**. It is set on the disc and
-cleared when the screen closes, so the long intro plays on the first run only. Then the title picture 338 with
-`WAV\tytul.wav`; when that ends, screen 2. A left click skips to the next part (0x42f550), on the title to
-the menu. `PIOSENKA` and `LOGO` at (120, 90), `WSTEP` at (0, 0) **[disasm]**.
+Timer: 250 ms (0x42f5d0). `LOGO.AVI`, `PIOSENKA.AVI`, then `WSTEP.AVI` **only if `MP123.CFG` +24 is set**. It is set on the disc and
+cleared when the screen closes (0x42f380), so the long intro plays on the first run only. Then the title picture 338, with a dissolve and
+`WAV\tytul.wav`; when that ends, screen 2. `PIOSENKA` and `LOGO` at (120, 90), `WSTEP` at (0, 0) **[disasm, oracle]**.
+
+- Opening this screen is the only change of screens without a dissolve. The videos follow each other without one too.
+- The end of a part is only looked for on the timer. A video has ended when its position reaches its length.
+- A left click goes on to the next part (0x42f550): logo, song, intro or title. **A click in the long intro goes to the road, without the
+  title**, like one on the title **[disasm, oracle]**.
+- The videos are `MCIWnd` child windows without menu or bar (style 0xA), which do not pass clicks on. **Only a click beside the video skips it**, so
+  the long intro, which fills the screen, cannot be skipped **[oracle]**, with Wine's `MCIWnd`; Microsoft's **[hyp]**.
+- They have their own sound, so `MP123.CFG` +4 does not silence them **[disasm]**.
+- If a video does not open, nothing more happens until a click **[disasm]**. The port goes on to the next part.
 
 ## Maps (screens 2–5)
 

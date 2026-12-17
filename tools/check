@@ -41,6 +41,9 @@ cmp out/sprite-c.txt out/sprite-py.txt
 "$tool" res-dump "$iso" >out/res-c.txt
 python3 -I tools/mp123fmt.py res-dump extracted >out/res-py.txt
 cmp out/res-c.txt out/res-py.txt
+"$tool" avi-dump "$iso" >out/avi-c.txt
+python3 -I tools/mp123fmt.py avi-dump extracted >out/avi-py.txt
+cmp out/avi-c.txt out/avi-py.txt
 
 step "scripted play"
 while read -r script screen seed; do
@@ -107,5 +110,12 @@ SDL_VIDEO_DRIVER=dummy SDL_AUDIO_DRIVER=dummy timeout -s INT 5 build-san/mp123 -
 ! grep -q 'ERROR\|runtime error' out/window.log || { cat out/window.log; exit 1; }
 [ "$(od -An -tu4 -N8 out/save/ZADANIA.CFG | tr -s ' ')" = " 1 0" ]
 [ "$(wc -c <out/save/MP123.CFG)" -eq 44 ]
+for script in videos videos-second-run; do
+    build-san/mp123 --data "$iso" --save out/save --script "tests/scripts/$script.txt" 2>out/play.log ||
+        { cat out/play.log; exit 1; }
+done
+# Effects, music and the long intro are off now.
+[ "$(od -An -tu4 -j4 -N8 out/save/MP123.CFG | tr -s ' ')" = " 0 0" ]
+[ "$(od -An -tu4 -j24 -N4 out/save/MP123.CFG | tr -s ' ')" = " 0" ]
 
 echo passed

@@ -1,7 +1,17 @@
 # Title, road, task 1 in mode B from start to finish, and back. Seed 5 gives 14 fruits.
-expect screen=7
+# A click on a video does nothing, one beside it skips. Esc always skips. Skipping the long intro skips the title too.
+expect sound=LOGO
 wait 80
 click 300 300
+expect sound=LOGO
+click 119 200
+expect sound=PIOSENKA
+escape
+wait 1
+expect sound=WSTEP
+click 300 300
+expect sound=WSTEP
+escape
 until screen=2
 until walking=1
 expect music=JEDEN

@@ -8,6 +8,7 @@
  *   click X Y            move, press, two frames, release; "rclick" with the right button
  *   press X Y / release X Y
  *   escape
+ *   effects / music      switch them on or off
  *   shot FILE.bmp        save the frame, without the pointer
  *   pointer FILE.bmp     save the frame with the pointer
  *   record FILE          from here on, a line per frame: CRC-32 of its pixels, number, state

@@ -1,6 +1,7 @@
 /* libFuzzer target for every reader that takes bytes from the disc. */
 #include <SDL3/SDL.h>
 
+#include "formats/avi.h"
 #include "formats/chunk.h"
 #include "formats/img.h"
 #include "formats/pe.h"
@@ -23,6 +24,8 @@ int LLVMFuzzerTestOneInput(const Uint8 *data, size_t size)
         for (int i = 0; i < sprite.count && i < 50; i++) sprite_show(&sprite, i, &target, -3, -3);
         sprite_free(&sprite);
     }
+    Avi avi;
+    if (avi_load(&avi, data, size)) avi_free(&avi);
     Font font;
     font_load(&font, data, size);
     Cursor cursor;

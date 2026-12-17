@@ -3,6 +3,7 @@
 
 #include <SDL3/SDL.h>
 
+#include "formats/avi.h"
 #include "formats/chunk.h"
 #include "formats/img.h"
 #include "formats/pe.h"
@@ -233,6 +234,64 @@ static void test_resources(void)
     CHECK(!cursor_load(&c, data, sizeof data - 1));
 }
 
+/* A chunk of 32-bit words; the size is filled in. */
+static size_t words(Uint8 *p, const char *name, const Uint32 *v, int n)
+{
+    SDL_memcpy(p, name, 4);
+    put32(p + 4, (Uint32)(4 * n));
+    for (int i = 0; i < n; i++) put32(p + 8 + 4 * i, v[i]);
+    return (size_t)(8 + 4 * n);
+}
+
+static size_t list(Uint8 *p, const char *name, size_t inside)
+{
+    SDL_memcpy(p, "LIST", 4);
+    put32(p + 4, (Uint32)inside + 4);
+    SDL_memcpy(p + 8, name, 4);
+    return inside + 12;
+}
+
+static void test_avi(void)
+{
+    enum { VIDS = 0x73646976, AUDS = 0x73647561, CVID = 0x64697663 };
+    const Uint32 main_header[14] = { 100000, 0, 0, 0, 5, 0, 2 }; /* five frames promised, three there */
+    const Uint32 video[14] = { VIDS, CVID, 0, 0, 0, 1, 10 }, picture[10] = { 40, 16, 8, 1 | 24 << 16, CVID };
+    const Uint32 audio[14] = { AUDS }, sound[4] = { 1 | 1 << 16, 8000, 8000, 1 | 8 << 16 };
+    Uint8 file[700] = "RIFF....AVI ";
+    size_t n = 24, end;
+    n += words(file + n, "avih", main_header, 14);
+    end = n + 12;
+    end += words(file + end, "strh", video, 14);
+    end += words(file + end, "strf", picture, 10);
+    n += list(file + n, "strl", end - n - 12);
+    end = n + 12;
+    end += words(file + end, "strh", audio, 14);
+    end += words(file + end, "strf", sound, 4);
+    n += list(file + n, "strl", end - n - 12);
+    list(file + 12, "hdrl", n - 24);
+    size_t movi = n;
+    n += 12;
+    static const char movie[] = "00dc\3\0\0\0abc\0" "01wb\2\0\0\0de" "00dc\0\0\0\0" "01wb\1\0\0\0f\0" "00dc\2\0\0\0gh";
+    SDL_memcpy(file + n, movie, sizeof movie - 1);
+    n += sizeof movie - 1;
+    list(file + movi, "movi", n - movi - 12);
+    put32(file + 4, (Uint32)n - 8);
+    Avi avi;
+    CHECK(avi_load(&avi, file, n));
+    CHECK(SDL_strcmp(avi.codec, "cvid") == 0 && avi.width == 16 && avi.height == 8 && avi.bits == 24);
+    CHECK(avi.rate == 10 && avi.scale == 1 && avi.frames == 5 && avi.count == 3);
+    CHECK(avi.pictures[0].size == 3 && file[avi.pictures[0].offset] == 'a');
+    CHECK(avi.pictures[1].size == 0 && file[avi.pictures[2].offset] == 'g');
+    CHECK(avi.sound.freq == 8000 && avi.bytes == 3 && SDL_memcmp(avi.samples, "def", 3) == 0);
+    avi_free(&avi);
+    for (size_t cut = 0; cut < n; cut++) /* any end: fewer pictures or a refusal, no reading past it */
+        if (avi_load(&avi, file, cut)) avi_free(&avi);
+    put32(file + movi + 16, 0xFFFFFFFF);
+    CHECK(avi_load(&avi, file, n) && avi.count == 1);
+    avi_free(&avi);
+    CHECK(!avi_load(&avi, (const Uint8 *)"RIFF....WAVE", 12));
+}
+
 static void dir_record(Uint8 *p, const char *name, int chars, Uint32 sector, Uint32 size, bool directory)
 {
     p[0] = (Uint8)((33 + chars + 1) & ~1);
@@ -295,6 +354,7 @@ int main(void)
     test_iso();
     test_sprites();
     test_resources();
+    test_avi();
     int count;
     CHECK(!pe_resources((const Uint8 *)"MZ", 2, &count));
     if (!failures) puts("core tests passed");

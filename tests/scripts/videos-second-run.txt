@@ -1,0 +1,12 @@
+# The folder of the first run given with --save: no long intro any more. Both switches stay off for the next start.
+expect part=0
+click 320 89
+expect part=1 buttons= sound=PIOSENKA
+wait 60
+click 5 5
+expect part=3 buttons= sound=TYTUL
+effects
+music
+click 320 240
+until screen=2
+expect sound= music= dissolve

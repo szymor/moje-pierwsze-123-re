@@ -4,6 +4,7 @@
 Usage: python3 -I tools/mp123fmt.py img-dump DATA [--raw FILE]
        python3 -I tools/mp123fmt.py sprite-dump DATA
        python3 -I tools/mp123fmt.py res-dump DATA
+       python3 -I tools/mp123fmt.py avi-dump DATA
 
 DATA is an extracted copy of the disc. The output has the same form as that of
 the same "mp123tool" command, so the two can be compared byte by byte.
@@ -12,6 +13,7 @@ of SETUP/MP123.EXE; --raw also writes all decoded pixels, one after another.
 sprite-dump: every animation in *.SEQ, *.GFX and the ANISPRITE resources, with
 checksums of each frame's rows and of the screen after drawing it.
 res-dump: every resource, with the font and the cursors decoded.
+avi-dump: streams of the videos, with checksums of their undecoded contents.
 Standard library only.
 """
 import argparse
@@ -433,9 +435,51 @@ def resource_lines(root):
         yield line
 
 
+def avi_chunks(data, at, end):
+    """Every chunk but lists, which are entered, with the number of streams seen before it."""
+    while end - at >= 8:
+        name, size = data[at:at + 4], struct.unpack_from('<I', data, at + 4)[0]
+        size = min(size, end - at - 8)
+        if name == b'LIST':
+            if data[at + 8:at + 12] in (b'hdrl', b'strl', b'movi', b'rec '):
+                yield from avi_chunks(data, at + 12, at + 8 + size)
+        else:
+            yield name, data[at + 8:at + 8 + size]
+        at += 8 + size + (size & 1)
+
+
+def avi_lines(root):
+    for path, data in files(root, '.AVI'):
+        if data[:4] != b'RIFF' or data[8:12] != b'AVI ':
+            raise FormatError(path)
+        streams, pictures, sound = [], [], b''
+        for name, body in avi_chunks(data, 12, len(data)):
+            if name == b'avih':
+                frames = struct.unpack_from('<I', body, 16)[0]
+            elif name == b'strh':
+                streams.append([body[:4], body, None])
+            elif name == b'strf':
+                streams[-1][2] = body
+            elif name[:2].isdigit() and name[2:] in (b'db', b'dc', b'wb'):
+                kind = streams[int(name[:2])][0]
+                if kind == b'vids':
+                    pictures.append(body)
+                elif kind == b'auds':
+                    sound += body
+        (_, vh, vf), (_, _, af) = (next(s for s in streams if s[0] == k) for k in (b'vids', b'auds'))
+        width, height, _, bits = struct.unpack_from('<iihh', vf, 4)
+        scale, rate = struct.unpack_from('<II', vh, 20)
+        joined = b''.join(pictures)
+        yield (f'{path} {vf[16:20].decode()} {width}x{height} bits={bits} rate={rate}/{scale} '
+               f'frames={max(frames, len(pictures))} pictures={len(pictures)} size={len(joined)} '
+               f'crc={zlib.crc32(joined):08x}')
+        _, channels, freq, _, _, depth = struct.unpack_from('<HHIIHH', af)
+        yield f'  sound freq={freq} channels={channels} bits={depth} size={len(sound)} crc={zlib.crc32(sound):08x}'
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('command', choices=['img-dump', 'sprite-dump', 'res-dump'])
+    ap.add_argument('command', choices=['img-dump', 'sprite-dump', 'res-dump', 'avi-dump'])
     ap.add_argument('data')
     ap.add_argument('--raw')
     a = ap.parse_args()
@@ -445,8 +489,8 @@ def main():
             for lines in pool.imap(sprite_lines, sprites(a.data)):
                 print('\n'.join(lines))
         return
-    if a.command == 'res-dump':
-        for line in resource_lines(a.data):
+    if a.command in ('res-dump', 'avi-dump'):
+        for line in (resource_lines if a.command == 'res-dump' else avi_lines)(a.data):
             print(line)
         return
     raw = open(a.raw, 'wb') if a.raw else None

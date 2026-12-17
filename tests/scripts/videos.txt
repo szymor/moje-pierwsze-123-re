@@ -1,0 +1,26 @@
+# The first start: logo 79 frames, song 1751, intro 495, each to its end; the title with its sound; the road.
+# The timer looks every 250 ms. Switching effects off does not silence a video.
+expect part=0 buttons= sound=LOGO music= dissolve=0
+effects
+wait 300
+expect part=0 buttons= sound=LOGO
+until part=1
+expect sound=PIOSENKA music= dissolve=0
+effects
+wait 3500
+wait 3400
+expect part=1
+until part=2
+expect sound=WSTEP
+wait 3290
+expect part=2
+wait 20
+expect part=3 buttons= sound=TYTUL music= dissolve=1
+until dissolve=0
+until screen=2
+until music=JEDEN
+# Music off and on: the same piece starts again.
+music
+expect music= dissolve
+music
+expect music=JEDEN

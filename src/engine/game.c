@@ -183,10 +183,67 @@ static void step_dissolve(Game *g)
     if (!g->dissolve) game_post(g, COMMAND_REDRAW);
 }
 
+/* Videos */
+
+bool game_video(Game *g, const char *name, int x, int y)
+{
+    char path[32];
+    game_end_video(g);
+    SDL_snprintf(path, sizeof path, "WSTEP/%s.AVI", name);
+    g->video = video_open(g->vfs, path);
+    if (!g->video) {
+        SDL_Log("%s: %s", path, SDL_GetError());
+        return false;
+    }
+    const Avi *avi = video_avi(g->video);
+    g->video_x = x;
+    g->video_y = y;
+    g->video_steps = 0;
+    audio_play_samples(&g->audio, name, &avi->sound, avi->samples, avi->bytes);
+    return true;
+}
+
+static int video_position(const Game *g)
+{
+    const Avi *avi = video_avi(g->video);
+    return (int)SDL_min((Uint64)g->video_steps * avi->rate / ((Uint64)avi->scale * GAME_FPS), (Uint64)avi->frames);
+}
+
+bool game_video_ended(const Game *g) { return !g->video || video_position(g) >= video_avi(g->video)->frames; }
+
+bool game_on_video(const Game *g, int x, int y)
+{
+    if (!g->video) return false;
+    x -= g->video_x;
+    y -= g->video_y;
+    return x >= 0 && y >= 0 && x < video_avi(g->video)->width && y < video_avi(g->video)->height;
+}
+
+void game_end_video(Game *g)
+{
+    if (!g->video) return;
+    video_close(g->video);
+    g->video = NULL;
+    audio_stop(&g->audio);
+    SDL_memcpy(g->frame, g->scene, sizeof g->frame);
+}
+
+/* The sound is the clock. If the game was held up, the picture catches up with it. */
+static void step_video(Game *g)
+{
+    enum { MOST_BEHIND = GAME_FPS / 10 };
+    int heard = audio_heard(&g->audio);
+    if (heard > g->video_steps + MOST_BEHIND) g->video_steps = heard;
+    video_seek(g->video, video_position(g));
+    video_draw(g->video, g->frame, SCREEN_W, SCREEN_H, g->video_x, g->video_y);
+    g->video_steps++;
+}
+
 /* Changing screens */
 
 static void leave_screen(Game *g)
 {
+    game_end_video(g);
     if (g->class && g->class->unload) g->class->unload(g);
     for (int i = 0; i < g->button_count; i++) sprite_free(&g->buttons[i].sprite);
     SDL_zeroa(g->buttons);
@@ -218,7 +275,8 @@ static bool enter_screen(Game *g, int screen)
     g->seconds = 0;
     g->mouse_active = false;
     if (!g->screen || !class->load(g)) return false;
-    game_dissolve(g);
+    if (screen == SCREEN_TITLE) g->redraw = true; /* the only one that opens at once */
+    else game_dissolve(g);
     return true;
 }
 
@@ -281,6 +339,7 @@ void game_step(Game *g)
     }
     compose(g, g->frame);
     g->redraw = false;
+    if (g->video) step_video(g);
 }
 
 void game_mouse(Game *g, MouseCode code, int x, int y)
@@ -293,8 +352,23 @@ void game_mouse(Game *g, MouseCode code, int x, int y)
 
 void game_escape(Game *g)
 {
-    if (g->quit || g->next || g->current < SCREEN_TASK) return;
+    if (g->quit || g->next) return;
+    if (g->current == SCREEN_TITLE) game_post(g, COMMAND_SKIP);
+    if (g->current < SCREEN_TASK) return;
     g->next = SDL_clamp(g->settings.menu, SCREEN_TRAIN, SCREEN_CLOUDS);
+}
+
+/* Only what starts later is silent or heard (0x457040). */
+void game_switch_effects(Game *g)
+{
+    g->settings.effects = !g->settings.effects;
+    g->audio.effects_on = g->settings.effects != 0;
+}
+
+void game_switch_music(Game *g)
+{
+    g->settings.music = !g->settings.music;
+    audio_switch_music(&g->audio, g->settings.music != 0);
 }
 
 static void draw_pointer(const Cursor *c, int x, int y, Uint16 *out)

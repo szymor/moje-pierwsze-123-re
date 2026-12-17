@@ -33,5 +33,5 @@ more count as too little.** That is an accident of modern machines: the port alw
 ## Start-up (0x42f400, 0x42f5de)
 
 `IMAGE` 390 (plain background) with `LOGO.AVI` at (120, 90), then `IMAGE` 391 (frame) with `PIOSENKA.AVI` at
-(120, 90); `WSTEP.AVI` follows on the first run only ([shell.md](shell.md)). Each lasts until the player's position reaches its
-end **[disasm]**. `IMAGE` 338 is the title picture before the menu **[oracle]**.
+(120, 90), then 390 again with `WSTEP.AVI`, on the first run only ([shell.md](shell.md)). Each lasts until the player's position
+reaches its end **[disasm]**. `IMAGE` 338 is the title picture before the menu **[oracle]**.

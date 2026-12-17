@@ -8,6 +8,7 @@
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_main.h>
 
+#include "formats/avi.h"
 #include "formats/chunk.h"
 #include "formats/img.h"
 #include "formats/pe.h"
@@ -22,7 +23,8 @@ static const char usage[] =
     "  cat DATA PATH             one file to standard output\n"
     "  img-dump DATA [--raw F]   every picture, one line each; --raw also writes all pixels to F\n"
     "  sprite-dump DATA          every animation, with checksums of each frame\n"
-    "  res-dump DATA             every resource of the EXE, with the font and cursors decoded\n";
+    "  res-dump DATA             every resource of the EXE, with the font and cursors decoded\n"
+    "  avi-dump DATA             the videos' streams, with checksums of their undecoded contents\n";
 
 static int fail(const char *what)
 {
@@ -229,6 +231,37 @@ static int cmd_res_dump(Vfs *vfs)
     return failures ? 1 : 0;
 }
 
+static int cmd_avi_dump(Vfs *vfs)
+{
+    int failures = 0;
+    for (int i = 0; i < vfs_count(vfs); i++) {
+        const char *path = vfs_path(vfs, i), *dot = SDL_strrchr(path, '.');
+        if (!dot || SDL_strcmp(dot, ".AVI") != 0) continue;
+        size_t size;
+        Uint8 *data = vfs_read(vfs, path, &size);
+        Avi avi;
+        if (!data || !avi_load(&avi, data, size)) {
+            failures += fail(path);
+            SDL_free(data);
+            continue;
+        }
+        Uint32 crc = 0, bytes = 0;
+        for (int n = 0; n < avi.count; n++) {
+            crc = SDL_crc32(crc, data + avi.pictures[n].offset, avi.pictures[n].size);
+            bytes += avi.pictures[n].size;
+        }
+        printf("%s %s %dx%d bits=%d rate=%u/%u frames=%d pictures=%d size=%u crc=%08x\n", path, avi.codec, avi.width,
+               avi.height, avi.bits, (unsigned)avi.rate, (unsigned)avi.scale, avi.frames, avi.count, (unsigned)bytes,
+               (unsigned)crc);
+        printf("  sound freq=%d channels=%d bits=%d size=%u crc=%08x\n", avi.sound.freq, avi.sound.channels,
+               (int)SDL_AUDIO_BITSIZE(avi.sound.format), (unsigned)avi.bytes,
+               (unsigned)SDL_crc32(0, avi.samples, avi.bytes));
+        avi_free(&avi);
+        SDL_free(data);
+    }
+    return failures ? 1 : 0;
+}
+
 int main(int argc, char **argv)
 {
 #ifdef _WIN32
@@ -241,7 +274,8 @@ int main(int argc, char **argv)
                (argc == 3 || (argc == 5 && SDL_strcmp(argv[3], "--raw") == 0));
     bool sprites = SDL_strcmp(command, "sprite-dump") == 0 && argc == 3;
     bool resources = SDL_strcmp(command, "res-dump") == 0 && argc == 3;
-    if (!ls && !cat && !img && !sprites && !resources) {
+    bool videos = SDL_strcmp(command, "avi-dump") == 0 && argc == 3;
+    if (!ls && !cat && !img && !sprites && !resources && !videos) {
         fputs(usage, stderr);
         return 2;
     }
@@ -251,6 +285,7 @@ int main(int argc, char **argv)
                  : cat       ? cmd_cat(vfs, argv[3])
                  : sprites   ? cmd_sprite_dump(vfs)
                  : resources ? cmd_res_dump(vfs)
+                 : videos    ? cmd_avi_dump(vfs)
                              : cmd_img_dump(vfs, argc == 5 ? argv[4] : NULL);
     vfs_close(vfs);
     return status;

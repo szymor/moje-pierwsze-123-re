@@ -64,6 +64,9 @@ static bool run_line(Game *g, const char *verb, const char *rest)
     } else if (SDL_strcmp(verb, "escape") == 0) {
         game_escape(g);
         steps(g, 1);
+    } else if (SDL_strcmp(verb, "effects") == 0 || SDL_strcmp(verb, "music") == 0) {
+        (verb[0] == 'e' ? game_switch_effects : game_switch_music)(g);
+        steps(g, 1);
     } else if (SDL_strcmp(verb, "shot") == 0) {
         SDL_memcpy(frame, g->frame, sizeof frame);
         return window_save(frame, rest);

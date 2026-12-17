@@ -13,6 +13,18 @@ option(MP123_FUZZ "Build the libFuzzer targets (needs Clang)" OFF)
 
 find_package(SDL3 3.4 REQUIRED CONFIG)
 
+# Only the three intro videos need FFmpeg. Without it they are left out, and tools/check fails on the disc's videos.
+option(MP123_VIDEO "Play the intro videos with FFmpeg" ON)
+if(MP123_VIDEO)
+  find_package(PkgConfig)
+  if(PkgConfig_FOUND)
+    pkg_check_modules(FFMPEG IMPORTED_TARGET libavcodec libswscale libavutil)
+  endif()
+  if(NOT FFMPEG_FOUND)
+    message(WARNING "FFmpeg not found: the intro videos will be left out")
+  endif()
+endif()
+
 add_library(mp123_options INTERFACE)
 target_compile_options(mp123_options INTERFACE -Wall -Wextra -Wpedantic -Wshadow)
 if(MP123_SANITIZE)
@@ -27,6 +39,7 @@ endif()
 
 # Headless core: no window, no audio device. SDL supplies files and memory only.
 add_library(mp123_core STATIC
+  src/formats/avi.c
   src/formats/chunk.c
   src/formats/img.c
   src/formats/pe.c
@@ -45,6 +58,7 @@ add_library(mp123_engine STATIC
   src/engine/audio.c
   src/engine/button.c
   src/engine/game.c
+  src/engine/video.c
   src/screens/credits.c src/screens/map.c src/screens/train.c
   src/screens/task.c
   src/screens/title.c
@@ -54,6 +68,10 @@ add_library(mp123_engine STATIC
   src/screens/z18.c src/screens/z19.c src/screens/z20.c src/screens/z21.c
   src/screens/z23.c src/screens/z24.c)
 target_link_libraries(mp123_engine PUBLIC mp123_core PRIVATE mp123_options)
+if(FFMPEG_FOUND)
+  target_compile_definitions(mp123_engine PRIVATE MP123_VIDEO)
+  target_link_libraries(mp123_engine PRIVATE PkgConfig::FFMPEG)
+endif()
 
 add_executable(mp123 WIN32 src/player/main.c src/player/script.c src/player/viewer.c src/player/window.c)
 target_link_libraries(mp123 PRIVATE mp123_engine mp123_options)

@@ -15,7 +15,7 @@ jobs:
     container: archlinux:latest
     timeout-minutes: 30
     steps:
-      - run: pacman -Syu --noconfirm --needed base-devel cmake ninja git sdl3 python
+      - run: pacman -Syu --noconfirm --needed base-devel cmake ninja git sdl3 ffmpeg pkgconf python
       - uses: actions/checkout@v4
       - run: tools/check
       - run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build build
@@ -32,6 +32,6 @@ jobs:
         with:
           msystem: MINGW64
           update: true
-          install: mingw-w64-x86_64-gcc mingw-w64-x86_64-cmake mingw-w64-x86_64-ninja mingw-w64-x86_64-sdl3
+          install: mingw-w64-x86_64-gcc mingw-w64-x86_64-cmake mingw-w64-x86_64-ninja mingw-w64-x86_64-sdl3 mingw-w64-x86_64-ffmpeg mingw-w64-x86_64-pkgconf
       - run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build build
       - run: ctest --test-dir build --output-on-failure

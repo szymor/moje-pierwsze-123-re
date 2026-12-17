@@ -16,6 +16,9 @@
 *.rep/
 *.gzf
 
+# Libraries built for a package
+/third_party/
+
 # Build output
 /build*/
 __pycache__/

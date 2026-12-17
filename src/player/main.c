@@ -34,7 +34,8 @@ static void usage(void)
           "--goto starts at a screen: 7 title, 2 road, 10 task 1. --seed fixes the random numbers.\n"
           "--save says where progress is kept. --script plays from a file, see src/player/script.h;\n"
           "it keeps no progress unless --save is given.\n"
-          "Keys: Esc leaves a task, F11 full screen, F10 smooth scaling.\n\n"
+          "Keys: Esc leaves a task, Ctrl+S speech and effects, Ctrl+M music, F11 or Alt+Enter full screen,\n"
+          "F10 smooth scaling. A click beside a video or Esc skips it.\n\n"
           "NAME is a picture or an animation, for example ZADANIA/Z01.GFX#0 or SEQ/DZ1L1.SEQ;\n"
           "\"mp123tool img-dump\" and \"sprite-dump\" list them. Speech is played along.\n"
           "--background puts a picture behind the animations.\n"
@@ -105,6 +106,9 @@ static SDL_AppResult game_event(App *app, SDL_Event *event)
     case SDL_EVENT_KEY_DOWN:
         if (event->key.repeat) return SDL_APP_CONTINUE;
         if (event->key.key == SDLK_ESCAPE) game_escape(app->game);
+        if (event->key.mod & SDL_KMOD_CTRL && event->key.key == SDLK_S) game_switch_effects(app->game);
+        if (event->key.mod & SDL_KMOD_CTRL && event->key.key == SDLK_M) game_switch_music(app->game);
+        if (event->key.mod & SDL_KMOD_ALT && event->key.key == SDLK_RETURN) window_fullscreen(&app->window);
         if (event->key.key == SDLK_F10) window_smooth(&app->window);
         if (event->key.key == SDLK_F11) window_fullscreen(&app->window);
         return SDL_APP_CONTINUE;

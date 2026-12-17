@@ -10,7 +10,7 @@
   (256), then one byte per row of each character, 8 pixels wide. Leftmost pixel in the top bit **[hyp]**. Cannot
   be checked: the game never uses the font ([shell.md](../re/shell.md)).
 - Cursors (5, group resources 122–126): ordinary Windows cursors, 32×32 with 1 or 4 bits per pixel.
-- Menu 101: Plik (Exit), Opcje (Dźwięk Ctrl+D, Muzyka Ctrl+M, Pełen Ekran Alt+Enter), Pomoc (O programie). Never shown.
+- Menu 101: Plik (Exit), Opcje (Dźwięk Ctrl+D, Muzyka Ctrl+M, Pełen Ekran Alt+Enter), Pomoc (O programie). Never shown and without code, so the port has no such menu and no about box.
 - Dialog 360, accelerators 101, three icons, version information: standard Windows formats, not needed by the port.
 
 ## Files in the program's folder **[disasm]**

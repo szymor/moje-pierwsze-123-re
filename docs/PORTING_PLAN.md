@@ -217,7 +217,8 @@ Rough effort split: M1–M2 ≈ 20 %, M3 ≈ 15 %, M4 ≈ 10 %, **M5 ≈ 40 %** 
 | M3 | Done 2026-12-15: [re/shell.md](re/shell.md), [re/tasks.md](re/tasks.md), [re/sound.md](re/sound.md), file contents in [formats/res.md](formats/res.md). Navigation, suitcase, train, credits and saving checked against the running original; what was only read from the code is listed in [re/oracle.md](re/oracle.md) |
 | M4 | Done 2026-12-15: title, road map and task 1 ([tasks/Z01.md](tasks/Z01.md)) play from start to finish in both modes, with saving. Two sessions of the original, 253 shots from the road into task 1 and back, all equal a frame of the port on every pixel, no masks; so do the road's eight stops after coming back from a task ([re/oracle.md](re/oracle.md)). Left out until their milestones: videos (M6), the other screens and the suitcase (M5); the port says so in its log and returns to the road. Sound was compared by name and order only as far as the code goes, not by a trace of the original |
 | M5 | Done 2026-12-17. Three more maps, train, suitcase, credits; compared with the original, 56 of 66 shots equal, the others are walking frames, one-pixel arrivals (R12), a train position not replayed, and a stale column at the train's far end (not reproduced). Shared task code in `src/screens/task.c`. Tasks 2–8, the rest of the road, are built and compared on 2026-12-16, in all modes to the end: every layout equal, and all shots but loops at other frames ([re/oracle.md](re/oracle.md)). The Windows build under Wine draws the same 21,000 frames as the Linux one in five scripts. Tasks 9–16, the tree, are built and compared the same day, in both modes to the end; every remaining difference is the map, a loop at another frame, a press moment, or a drawing defect under R13. The Windows build draws the same 15,504 frames in three of their scripts. Tasks 17–24, the clouds, are built and compared on 2026-12-17, in both modes to the end; what remains different is explained in their specs. The Windows build draws the same 18,445 frames in three of their scripts. Not compared in tasks 2–24: the reminders, and repeat, again and new |
-| M6–M7 | Not started |
+| M6 | Done 2026-12-17: the three videos play with sound ([formats/avi.md](formats/avi.md)), the start-up sequence behaves like the original's, checked under Wine with stand-in videos; the videos' pictures cannot be compared there, only with the `ffmpeg` program. Ctrl+S, the only working option of the original, is in and saved in `MP123.CFG`; its menu with the other options and the about box is never shown and has no code, so there is none in the port. Open: no FFmpeg for the Windows build yet, so it leaves the videos out |
+| M7 | Not started |
 
 ## 5. Testing
 
@@ -244,7 +245,7 @@ As §8, with these specifics:
 | R1 | **Game logic is code, not data.** 24 tasks + shell must be reverse-engineered individually; largest cost and the main source of fidelity bugs. | Per-task specs before code; start with the simplest task; record every rule with an address; oracle recordings of each task's success/failure paths. |
 | R2 | ~~The LZ-like compression is unknown.~~ **Closed in M1:** LZW variant, [formats/img.md](formats/img.md). `ACSP` frames call the same decoder (0x45e180), not decoded yet. | Find the decompressor via xrefs from the magic checks; write it down as a rule set; Python reader first; acceptance = unpacked size matches header for every chunk on the disc. |
 | R3 | ~~555 vs 565 handling, and 8-bit `SETUP\IMG` palettes.~~ **Closed in M1:** 565; the 8-bit files are masks without a palette. | Confirm from code which format the art is stored in; compare decoded pixels against oracle screenshots taken in a 16-bit mode. |
-| R4 | `WSTEP.AVI` is Indeo 3 — needs FFmpeg (LGPL) or a custom decoder; licence/packaging implications. | Owner decision (§0). libavcodec dynamic, built LGPL-only with just the three decoders, is the cheapest. |
+| R4 | `WSTEP.AVI` is Indeo 3 — needs FFmpeg (LGPL) or a custom decoder; licence/packaging implications. | Decided (§0): FFmpeg. libavcodec dynamic, built LGPL-only with just the three decoders, is the cheapest. |
 | R5 | ~~Window/full-screen and the Win95 menu bar.~~ **Closed in M3:** always full screen, the menu bar is never shown and its commands have no code. | Any window, menu or music switch in the port is a port addition. |
 | R6 | ~~Concurrent sound channels and their priorities.~~ **Closed in M3:** music plus one slot for everything else, DirectSound only ([re/sound.md](re/sound.md)). Read from the code, not heard. | Compare event traces of the original (`WINEDEBUG=+dsound`) with the port's in M5. |
 | R7 | ~~Where runtime text is drawn with `RASTERFONT`.~~ **Closed in M3:** nowhere, its code is dead. | |
@@ -261,9 +262,12 @@ As §8, with these specifics:
 |---|---|
 | F11: window or full screen. The port starts in a window, the original is always full screen | No |
 | F10: smooth scaling | Yes |
+| Alt+Enter: like F11. Ctrl+M: music on or off, kept in `MP123.CFG`. Both stand in the original's menu that is never shown | Only when pressed |
+| Esc skips a video. In the original only a click beside it does | Only when pressed |
 | `--goto`, `--seed`, `--script`, `--no-save`, `--view` | Yes |
 
 ## 7. Next steps
 
-1. M6: videos, options, settings, keyboard, about dialog. The owner accepted FFmpeg for the videos (§0, R4).
-2. Owner: copy the disc again if possible (R11).
+1. FFmpeg for Windows: LGPL, shared, only `msvideo1`, `cinepak`, `indeo3` and `swscale`; put into `third_party/ffmpeg-windows`, where the tool chain file looks.
+2. M7: regression harness, packages, CI.
+3. Owner: copy the disc again if possible (R11).

@@ -56,7 +56,7 @@ Only scratch copies in `work/` are changed, never the image or `extracted/`.
 | The rate is measured over 100 page flips, not 10 (0x457512, 0x457732) | Ten flips under Xvfb can take less than 1 ms; the game then computes an animation step of 0 and the map never reacts ([shell.md](shell.md)) |
 | Byte at 0x4758d8 preset to 1 in the EXE copy | Signed memory comparison, see [display.md](display.md) |
 
-Videos can therefore not be compared with this set-up.
+Videos can therefore not be compared with this set-up. Even when they play, their window is black in the screenshots.
 
 ## Compared so far (2026-12-15)
 
@@ -161,3 +161,19 @@ The original crashes on the damaged `DZ22L1D.SEQ` (task 22 A). To get past it, t
 cannot be compared. Delete both files to see the original as it is.
 
 Not compared: the reminders, and repeat, again and new in these tasks.
+
+## Compared for M6: start-up (2026-12-17)
+
+With `LOGO.AVI` in place of all three videos, its header corrected to 71 frames, in `work/cd/WSTEP`; put back afterwards. Read from
+memory (part: `**474bc0+688+30`, the intro's switch: `475c28`) and with clicks:
+
+| What | Seen |
+|---|---|
+| Order, with the switch on | Logo, song, intro, title, road; the switch is 0 afterwards |
+| Click beside the logo | Song |
+| Click on the logo | Nothing |
+| Click beside the (small) intro | Road, no title |
+| Click beside the song, switch off | Title |
+
+Not compared: the pictures of the videos, their colours, and sound against picture. The port's decoded pictures were compared with those of the
+`ffmpeg` program instead: the expected frame number, and equal but for the bits that 16-bit colour cuts off and the scaling of Indeo's colour planes.
