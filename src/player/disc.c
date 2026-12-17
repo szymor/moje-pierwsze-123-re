@@ -16,6 +16,7 @@ static Vfs *try_folder(const char *folder)
     return NULL;
 }
 
+#ifndef SDL_PLATFORM_WINDOWS
 static Vfs *try_folders_in(const char *parent, const char *pattern)
 {
     int count = 0;
@@ -30,6 +31,7 @@ static Vfs *try_folders_in(const char *parent, const char *pattern)
     SDL_free(found);
     return vfs;
 }
+#endif
 
 static Vfs *try_images_in(const char *folder)
 {
