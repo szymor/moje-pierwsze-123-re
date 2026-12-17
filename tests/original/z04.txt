@@ -1,0 +1,55 @@
+#! task 4 seed 5
+until phase=0 step=201
+wait 30
+click 158 455
+move 300 478
+until phase=2 step=0
+wait 60
+click 600 314
+move 300 478
+wait 60
+wait 20
+click 574 352
+move 300 478
+wait 60
+wait 20
+click 532 352
+move 300 478
+wait 60
+wait 20
+click 531 286
+move 300 478
+wait 60
+wait 20
+click 451 314
+move 300 478
+wait 60
+wait 20
+click 492 361
+move 300 478
+wait 60
+wait 20
+click 617 362
+move 300 478
+wait 60
+wait 20
+until phase=999
+wait 60
+click 467 455
+move 300 478
+until phase=0 step=201
+wait 30
+click 64 455
+move 300 478
+until phase=2 step=1000
+wait 30
+click 77 22
+move 300 478
+wait 90
+click 122 22
+move 300 478
+until phase=2
+wait 100
+click 298 17
+move 300 478
+wait 60

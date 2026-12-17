@@ -1,0 +1,33 @@
+#! task 8 seed 5
+until phase=0 step=200
+wait 60
+click 49 133
+move 300 470
+until phase=0 step=203
+wait 30
+click 158 455
+move 300 470
+until phase=2 step=0
+wait 60
+click 158 455
+move 300 470
+until phase=1
+until phase=2 step=0
+wait 60
+click 502 67
+move 300 470
+wait 70
+click 583 45
+move 300 470
+wait 70
+click 603 239
+move 300 470
+wait 70
+click 522 193
+move 300 470
+wait 70
+click 403 83
+move 300 470
+wait 70
+until phase=999
+wait 60

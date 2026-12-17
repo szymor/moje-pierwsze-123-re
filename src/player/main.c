@@ -6,6 +6,7 @@
 #include <SDL3/SDL_main.h>
 
 #include "engine/game.h"
+#include "player/disc.h"
 #include "player/script.h"
 #include "player/viewer.h"
 #include "player/window.h"
@@ -20,17 +21,24 @@ typedef struct {
     Uint64 due;     /* when the next step of the game is due, SDL_GetTicksNS() */
 } App;
 
+static bool boxes; /* errors are shown in a box too; a program started by a double click has no terminal */
+
 static SDL_AppResult fail(const char *what)
 {
-    fprintf(stderr, "mp123: %s: %s\n", what, SDL_GetError());
+    char *text = NULL;
+    SDL_asprintf(&text, "%s: %s", what, SDL_GetError());
+    fprintf(stderr, "mp123: %s\n", text ? text : what);
+    if (boxes) SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Moje pierwsze 1 2 3", text ? text : what, NULL);
+    SDL_free(text);
     return SDL_APP_FAILURE;
 }
 
 static void usage(void)
 {
-    fputs("usage: mp123 --data DISC [--goto SCREEN] [--seed N] [--save FOLDER | --no-save] [--script FILE]\n"
-          "       mp123 --data DISC --view NAME [--background PICTURE] [--shot FILE.bmp [--at SECONDS]]\n"
+    fputs("usage: mp123 [--data DISC] [--goto SCREEN] [--seed N] [--save FOLDER | --no-save] [--script FILE]\n"
+          "       mp123 [--data DISC] --view NAME [--background PICTURE] [--shot FILE.bmp [--at SECONDS]]\n"
           "DISC is the disc image (.iso) or a folder with a copy of the disc (or set MP123_DATA).\n"
+          "Without it: the image chosen last time, an image next to the program, a disc in a drive, or a dialog.\n"
           "--goto starts at a screen: 7 title, 2 road, 10 task 1. --seed fixes the random numbers.\n"
           "--save says where progress is kept. --script plays from a file, see src/player/script.h;\n"
           "it keeps no progress unless --save is given.\n"
@@ -83,15 +91,18 @@ SDL_AppResult SDL_AppInit(void **state, int argc, char **argv)
         else if (k < SDL_arraysize(options) && i + 1 < argc) *options[k].value = argv[++i];
         else bad = true;
     }
-    if (bad || !data || ((back || shot || at) && !view)) {
+    if (bad || ((back || shot || at) && !view)) {
         usage();
         return SDL_APP_FAILURE;
     }
     App *app = SDL_calloc(1, sizeof *app);
     if (!app) return SDL_APP_FAILURE;
     *state = app;
-    Vfs *vfs = vfs_open(data);
-    if (!vfs) return fail(data);
+    boxes = !script && !shot;
+    if (boxes && !SDL_Init(SDL_INIT_VIDEO)) return fail("video");
+    Vfs *vfs = data ? vfs_open(data) : disc_find(boxes, keep);
+    if (!vfs && !*SDL_GetError()) return SDL_APP_SUCCESS; /* the dialog was cancelled */
+    if (!vfs) return fail(data ? data : "disc");
     if (view) return viewer_open(&app->viewer, vfs, view, back, shot, at);
     return open_game(app, vfs, start, seed, save, keep, script);
 }

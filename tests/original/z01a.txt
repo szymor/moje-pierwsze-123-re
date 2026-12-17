@@ -1,0 +1,29 @@
+#! task 1 seed 4000
+until phase=0 step=200
+wait 60
+click 40 40
+move 300 478
+until phase=1 step=103
+wait 60
+click 64 455
+move 300 478
+until phase=2 step=0
+wait 60
+click 381 81
+move 300 478
+wait 60
+click 381 81
+move 300 478
+wait 60
+click 381 81
+move 300 478
+wait 90
+click 372 455
+move 300 478
+wait 90
+click 467 455
+move 300 478
+wait 120
+escape
+until screen=2
+wait 60

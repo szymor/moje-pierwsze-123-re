@@ -35,3 +35,49 @@ jobs:
           install: mingw-w64-x86_64-gcc mingw-w64-x86_64-cmake mingw-w64-x86_64-ninja mingw-w64-x86_64-sdl3 mingw-w64-x86_64-ffmpeg mingw-w64-x86_64-pkgconf
       - run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build build
       - run: ctest --test-dir build --output-on-failure
+
+  # An old distribution, because the program needs at least the glibc it was built with.
+  package-linux:
+    runs-on: ubuntu-latest
+    container: ubuntu:22.04
+    timeout-minutes: 40
+    steps:
+      - run: >-
+          apt-get update && apt-get install -y build-essential cmake ninja-build git curl xz-utils pkg-config python3
+          ca-certificates libasound2-dev libpulse-dev libpipewire-0.3-dev libx11-dev libxext-dev libxrandr-dev libxcursor-dev libxfixes-dev
+          libxi-dev libxss-dev libxtst-dev libxkbcommon-dev libwayland-dev libdecor-0-dev libegl1-mesa-dev libgles2-mesa-dev
+          libgl1-mesa-dev libdrm-dev libgbm-dev libdbus-1-dev libudev-dev
+      - uses: actions/checkout@v4
+      - name: SDL, linked statically
+        run: |
+          git clone --depth 1 --branch release-3.4.22 https://github.com/libsdl-org/SDL /tmp/sdl
+          cmake -S /tmp/sdl -B /tmp/sdl/build -G Ninja -DCMAKE_BUILD_TYPE=Release -DSDL_SHARED=OFF -DSDL_STATIC=ON -DSDL_TESTS=OFF
+          cmake --build /tmp/sdl/build && cmake --install /tmp/sdl/build
+      - run: tools/build-ffmpeg.sh linux
+      - run: tools/package linux
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mp123-linux
+          path: dist/*
+          if-no-files-found: error
+
+  package-windows:
+    runs-on: ubuntu-latest
+    container: archlinux:latest
+    timeout-minutes: 40
+    steps:
+      - run: pacman -Syu --noconfirm --needed base-devel cmake ninja git curl pkgconf python mingw-w64-gcc
+      - uses: actions/checkout@v4
+      - name: SDL, linked statically
+        run: |
+          git clone --depth 1 --branch release-3.4.22 https://github.com/libsdl-org/SDL /tmp/sdl
+          cmake -S /tmp/sdl -B /tmp/sdl/build -G Ninja -DCMAKE_BUILD_TYPE=Release -DSDL_SHARED=OFF -DSDL_STATIC=ON -DSDL_TESTS=OFF \
+            -DCMAKE_TOOLCHAIN_FILE="$PWD/cmake/mingw-w64.cmake" -DCMAKE_INSTALL_PREFIX=/usr/x86_64-w64-mingw32
+          cmake --build /tmp/sdl/build && cmake --install /tmp/sdl/build
+      - run: tools/build-ffmpeg.sh windows
+      - run: tools/package windows
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mp123-windows
+          path: dist/*
+          if-no-files-found: error

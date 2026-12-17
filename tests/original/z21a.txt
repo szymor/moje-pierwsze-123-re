@@ -1,0 +1,78 @@
+#! task 21 seed 21
+until phase=0 step=103
+wait 30
+click 60 455
+move 300 478
+wait 10
+until phase=1 step=201
+until phase=1 step=250
+wait 30
+press 615 343
+move 322 150
+wait 20
+release 322 150
+move 300 478
+wait 40
+wait 30
+until phase=1 step=250
+wait 20
+press 615 299
+move 400 250
+wait 20
+release 400 250
+move 300 478
+wait 30
+press 615 299
+move 322 150
+wait 20
+release 322 150
+move 300 478
+wait 40
+until phase=1 step=350
+wait 30
+press 615 343
+move 322 150
+wait 20
+release 322 150
+move 300 478
+wait 40
+until phase=1 step=450
+wait 30
+click 255 452
+move 300 478
+wait 20
+until phase=1 step=350
+wait 30
+press 615 343
+move 322 150
+wait 20
+release 322 150
+move 300 478
+wait 40
+wait 60
+until phase=1 step=450
+wait 30
+press 400 360
+move 200 110
+wait 20
+release 200 110
+move 300 478
+wait 30
+press 400 360
+move 480 110
+wait 20
+release 480 110
+move 300 478
+wait 30
+press 92 95
+move 420 365
+wait 20
+release 420 365
+move 300 478
+wait 30
+click 255 452
+move 300 478
+wait 20
+until phase=1 step=350
+wait 30
+wait 120

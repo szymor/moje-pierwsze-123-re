@@ -1,0 +1,16 @@
+#! task 5 seed 5
+until phase=0 step=203
+wait 30
+click 158 455
+move 300 478
+until phase=2 step=100
+wait 60
+click 38 362
+move 300 478
+wait 150
+until phase=2 step=100
+wait 60
+click 541 24
+move 300 478
+until phase=999
+wait 60

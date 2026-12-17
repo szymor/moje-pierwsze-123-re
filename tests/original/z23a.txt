@@ -1,0 +1,152 @@
+#! task 23 seed 5
+until phase=0 step=103
+wait 30
+click 60 455
+move 300 478
+wait 10
+until phase=1 step=250
+wait 20
+press 385 314
+move 189 110
+wait 20
+release 189 110
+move 300 478
+wait 30
+until phase=1 step=250
+wait 20
+click 115 314
+move 300 478
+wait 30
+until phase=1 step=250
+wait 20
+press 385 314
+move 300 250
+wait 20
+release 300 250
+move 300 478
+wait 20
+press 385 314
+move 72 110
+wait 20
+release 72 110
+move 300 478
+wait 20
+until phase=1 step=250
+wait 20
+press 423 314
+move 150 110
+wait 20
+release 150 110
+move 300 478
+wait 20
+until phase=1 step=250
+wait 20
+press 461 314
+move 189 110
+wait 20
+release 189 110
+move 300 478
+wait 20
+wait 60
+until phase=1 step=250
+wait 20
+press 499 314
+move 267 110
+wait 20
+release 267 110
+move 300 478
+wait 20
+wait 60
+until phase=1 step=250
+wait 20
+press 537 314
+move 111 110
+wait 20
+release 111 110
+move 300 478
+wait 20
+wait 60
+until phase=1 step=250
+wait 20
+press 575 314
+move 150 110
+wait 20
+release 150 110
+move 300 478
+wait 20
+wait 60
+until phase=1 step=250
+wait 20
+press 613 314
+move 189 110
+wait 20
+release 189 110
+move 300 478
+wait 20
+wait 60
+until phase=1 step=250
+wait 20
+press 385 370
+move 267 110
+wait 20
+release 267 110
+move 300 478
+wait 20
+wait 60
+until phase=1 step=250
+wait 20
+press 423 370
+move 189 110
+wait 20
+release 189 110
+move 300 478
+wait 20
+wait 60
+until phase=1 step=250
+wait 20
+press 461 370
+move 345 110
+wait 20
+release 345 110
+move 300 478
+wait 20
+wait 60
+until phase=1 step=250
+wait 20
+press 499 370
+move 345 110
+wait 20
+release 345 110
+move 300 478
+wait 20
+wait 60
+until phase=1 step=250
+wait 20
+press 537 370
+move 384 110
+wait 20
+release 384 110
+move 300 478
+wait 20
+wait 60
+until phase=1 step=250
+wait 20
+press 575 370
+move 423 110
+wait 20
+release 423 110
+move 300 478
+wait 20
+wait 60
+until phase=1 step=250
+wait 20
+press 613 370
+move 423 110
+wait 20
+release 423 110
+move 300 478
+wait 20
+wait 60
+until phase=1 step=405
+wait 20
+wait 120

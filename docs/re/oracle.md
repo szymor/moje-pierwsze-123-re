@@ -177,3 +177,24 @@ memory (part: `**474bc0+688+30`, the intro's switch: `475c28`) and with clicks:
 
 Not compared: the pictures of the videos, their colours, and sound against picture. The port's decoded pictures were compared with those of the
 `ffmpeg` program instead: the expected frame number, and equal but for the bits that 16-bit colour cuts off and small differences in how Indeo's colour planes are scaled up.
+
+## The regression runs, M7 (2026-12-17)
+
+`tests/original/*.txt` are 43 scripts, every task and mode, that both programs can play. [regress.py](../../tools/oracle/regress.py) plays
+them on the original, each from a fresh launch, takes a shot after every wait and once a second, and looks the shots up in the port's frames, in order.
+
+```bash
+python3 tools/oracle/regress.py capture z01a
+```
+
+```bash
+python3 tools/oracle/regress.py accept "Moje pierwsze 1 2 3.iso" z01a
+```
+
+`capture` without a run takes about two hours. `accept` writes [shots.tsv](../../tests/original/shots.tsv); `check`, part of `tools/check`, fails if
+anything in it gets worse; `report` shows where a shot differs. Only checksums are committed, so `check` needs the disc but not Wine.
+
+3812 shots: 2988 equal on every pixel, 412 equal in each of 400 blocks looked up by itself, 412 in 388 to 399 blocks. The last two kinds are
+objects that move or stop independently (counted animals stop at the frame at which they were clicked), the figure without its body, and
+the leftovers listed in the plan (R13). Looked at one by one in M5; here only a few again, in tasks 5, 10, 19, 21, 22 and 24.
+The runs do not cover the maps, the train, the suitcase and the credits, nor reminders, repeat, again and new.

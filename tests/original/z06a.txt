@@ -1,0 +1,100 @@
+#! task 6 seed 5
+until phase=0 step=200
+wait 60
+click 40 55
+move 300 470
+until phase=0 step=203
+wait 130
+click 64 455
+move 300 470
+until phase=2 step=0
+wait 130
+click 570 153
+move 300 470
+wait 74
+click 560 352
+move 300 470
+wait 74
+click 456 311
+move 300 470
+wait 74
+click 326 319
+move 300 470
+wait 74
+click 454 30
+move 300 470
+wait 74
+click 397 234
+move 300 470
+wait 74
+click 285 155
+move 300 470
+wait 74
+click 542 273
+move 300 470
+wait 74
+click 355 77
+move 300 470
+wait 74
+click 348 177
+move 300 470
+wait 74
+click 486 190
+move 300 470
+wait 74
+click 599 210
+move 300 470
+wait 74
+click 528 52
+move 300 470
+wait 74
+click 276 242
+move 300 470
+wait 74
+until phase=3
+until phase=2 step=0
+wait 130
+click 579 254
+move 300 470
+wait 74
+click 576 359
+move 300 470
+wait 74
+click 469 216
+move 300 470
+wait 74
+click 488 95
+move 300 470
+wait 74
+click 315 30
+move 300 470
+wait 74
+click 430 28
+move 300 470
+wait 74
+click 391 227
+move 300 470
+wait 74
+click 496 344
+move 300 470
+wait 74
+click 555 181
+move 300 470
+wait 74
+click 294 219
+move 300 470
+wait 74
+click 429 286
+move 300 470
+wait 74
+click 581 47
+move 300 470
+wait 74
+click 294 133
+move 300 470
+wait 74
+click 402 347
+move 300 470
+wait 74
+until phase=999
+wait 130

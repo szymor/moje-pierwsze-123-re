@@ -12,6 +12,9 @@
  *   shot FILE.bmp        save the frame, without the pointer
  *   pointer FILE.bmp     save the frame with the pointer
  *   record FILE          from here on, a line per frame: CRC-32 of its pixels, number, state
+ *   blocks FILE          from here on, a line "BLOCK CRC-32" whenever one of the 20 x 20 blocks of 32 x 24 pixels,
+ *                        numbered by rows, changes
+ *   frames A B N DIR     from here on, save every Nth frame from number A to B as DIR/NUMBER.bmp
  *   state                print the state, see game_describe()
  */
 #ifndef MP123_PLAYER_SCRIPT_H

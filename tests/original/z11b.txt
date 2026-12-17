@@ -1,0 +1,45 @@
+#! task 11 seed 5
+until phase=-2
+until phase=0 step=200
+wait 60
+click 158 455
+move 300 478
+until phase=2 step=100
+wait 60
+click 40 150
+move 300 478
+wait 5
+until phase=2 step=100
+wait 60
+click 208 28
+move 300 478
+wait 5
+until phase=2 step=100
+wait 60
+click 487 23
+move 300 478
+wait 5
+until phase=2 step=100
+wait 60
+click 601 193
+move 300 478
+until phase=3 step=200
+wait 60
+click 64 455
+move 300 478
+until phase=4 step=100
+wait 60
+click 40 150
+move 300 478
+wait 5
+until phase=4 step=100
+wait 60
+click 208 28
+move 300 478
+wait 5
+until phase=4 step=100
+wait 60
+click 601 193
+move 300 478
+until phase=999
+wait 100

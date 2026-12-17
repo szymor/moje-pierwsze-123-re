@@ -1,0 +1,7 @@
+Libraries in this package
+
+SDL 3, https://libsdl.org, zlib licence: SDL-LICENSE.txt.
+
+FFmpeg (libavcodec, libavutil), https://ffmpeg.org, GNU Lesser General Public License 2.1 or later:
+COPYING.LGPLv2.1. Version, address of the unchanged source and build options: ffmpeg.txt. They are separate shared
+libraries, so you can replace them with your own build of the same version.

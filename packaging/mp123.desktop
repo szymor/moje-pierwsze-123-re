@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Moje pierwsze 1 2 3
+Comment=Counting games for children, from the 1997 CD-ROM
+Comment[pl]=Zabawy matematyczne dla dzieci z płyty CD-ROM z 1997 roku
+Exec=mp123
+Icon=mp123
+Categories=Game;KidsGame;

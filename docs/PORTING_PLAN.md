@@ -22,7 +22,7 @@ The owner accepted the plan's defaults on 2026-12-15.
 | Language / libraries / build | **Decided:** C17 + SDL3 + CMake; FFmpeg (LGPL build) only for the three intro AVIs. |
 | Quoted screenshots in RE docs (guidelines §1 rule 2 exception) | **Decided for now:** none, unless the owner says otherwise. |
 | Intro videos | **Decided** (defaults accepted): link FFmpeg (libavcodec, LGPL, dynamic). See §6 risk R4. |
-| Licence of new code, packaging, release | **Open until M7:** packaging proposal is tarball/AppImage + Windows zip, SDL static. |
+| Licence of new code, packaging, release | **Packaging decided** (default accepted): Linux tarball and Windows zip, no AppImage. **Open:** the licence of the new code; until there is one, the packages do not say any. No release without the owner. |
 
 ---
 
@@ -217,8 +217,8 @@ Rough effort split: M1–M2 ≈ 20 %, M3 ≈ 15 %, M4 ≈ 10 %, **M5 ≈ 40 %** 
 | M3 | Done 2026-12-15: [re/shell.md](re/shell.md), [re/tasks.md](re/tasks.md), [re/sound.md](re/sound.md), file contents in [formats/res.md](formats/res.md). Navigation, suitcase, train, credits and saving checked against the running original; what was only read from the code is listed in [re/oracle.md](re/oracle.md) |
 | M4 | Done 2026-12-15: title, road map and task 1 ([tasks/Z01.md](tasks/Z01.md)) play from start to finish in both modes, with saving. Two sessions of the original, 253 shots from the road into task 1 and back, all equal a frame of the port on every pixel, no masks; so do the road's eight stops after coming back from a task ([re/oracle.md](re/oracle.md)). Left out until their milestones: videos (M6), the other screens and the suitcase (M5); the port says so in its log and returns to the road. Sound was compared by name and order only as far as the code goes, not by a trace of the original |
 | M5 | Done 2026-12-17. Three more maps, train, suitcase, credits; compared with the original, 56 of 66 shots equal, the others are walking frames, one-pixel arrivals (R12), a train position not replayed, and a stale column at the train's far end (not reproduced). Shared task code in `src/screens/task.c`. Tasks 2–8, the rest of the road, are built and compared on 2026-12-16, in all modes to the end: every layout equal, and all shots but loops at other frames ([re/oracle.md](re/oracle.md)). The Windows build under Wine draws the same 21,000 frames as the Linux one in five scripts. Tasks 9–16, the tree, are built and compared the same day, in both modes to the end; every remaining difference is the map, a loop at another frame, a press moment, or a drawing defect under R13. The Windows build draws the same 15,504 frames in three of their scripts. Tasks 17–24, the clouds, are built and compared on 2026-12-17, in both modes to the end; what remains different is explained in their specs. The Windows build draws the same 18,445 frames in three of their scripts. Not compared in tasks 2–24: the reminders, and repeat, again and new |
-| M6 | Done 2026-12-17: the three videos play with sound ([formats/avi.md](formats/avi.md)), the start-up sequence behaves like the original's, checked under Wine with stand-in videos; the videos' pictures cannot be compared there, only with the `ffmpeg` program. Ctrl+S, the only working option of the original, is in and saved in `MP123.CFG`; its menu with the other options and the about box is never shown and has no code, so there is none in the port. FFmpeg for Windows is built by `tools/build-ffmpeg-windows.sh`: LGPL, two DLLs, the three decoders only. The Windows build under Wine draws the same 10,901 frames from the first video to the road |
-| M7 | Not started |
+| M6 | Done 2026-12-17: the three videos play with sound ([formats/avi.md](formats/avi.md)), the start-up sequence behaves like the original's, checked under Wine with stand-in videos; the videos' pictures cannot be compared there, only with the `ffmpeg` program. Ctrl+S, the only working option of the original, is in and saved in `MP123.CFG`; its menu with the other options and the about box is never shown and has no code, so there is none in the port. FFmpeg for Windows is built by `tools/build-ffmpeg.sh`: LGPL, two DLLs, the three decoders only. The Windows build under Wine draws the same 10,901 frames from the first video to the road |
+| M7 | Done 2026-12-17, but for CI, which has never run (no remote). `tools/oracle/regress.py` plays 43 runs, every task and mode, on the original and on the port: 2988 of 3812 shots are equal on every pixel, 412 more in every part of the picture by itself, the rest in at least 388 of 400 parts ([re/oracle.md](re/oracle.md)). Parts instead of masks. `tools/check` repeats it without Wine. `tools/fuzz` fuzzes the readers with the disc's files as seeds. `tools/package` builds the Linux tarball and the Windows zip, and checks that nothing of the disc is in them. The first ran with glibc and the disc image only, the second in a fresh Wine, not on real Windows. The tarball built here needs glibc 2.44; the one from CI should need 2.35 |
 
 ## 5. Testing
 
@@ -264,9 +264,11 @@ As §8, with these specifics:
 | F10: smooth scaling | Yes |
 | Alt+Enter: like F11. Ctrl+M: music on or off, kept in `MP123.CFG`. Both stand in the original's menu that is never shown | Only when pressed |
 | Esc skips a video. In the original only a click beside it does | Only when pressed |
+| Without `--data`: the image chosen last time, an image next to the program, a disc in a drive, or a file dialog. The original looks for a CD-ROM drive | Only without `--data` |
 | `--goto`, `--seed`, `--script`, `--no-save`, `--view` | Yes |
 
 ## 7. Next steps
 
-1. M7: regression harness, packages, CI. The Windows package needs SDL, the two FFmpeg DLLs and the notices in `third_party/ffmpeg-windows/share`.
+1. Owner: choose a licence for the new code; push to a remote, so that CI runs for the first time; try the Windows package on
+   Windows; hear whether the song and its picture stay together.
 2. Owner: copy the disc again if possible (R11).

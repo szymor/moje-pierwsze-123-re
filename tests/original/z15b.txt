@@ -1,0 +1,47 @@
+#! task 15 seed 3340
+until phase=1
+wait 30
+click 119 118
+move 300 478
+wait 55
+click 119 118
+move 300 478
+wait 55
+click 159 118
+move 300 478
+wait 55
+click 199 118
+move 300 478
+wait 55
+click 239 118
+move 300 478
+wait 55
+click 279 118
+move 300 478
+wait 55
+click 359 118
+move 300 478
+wait 55
+click 439 118
+move 300 478
+wait 55
+until phase=1 step=102
+wait 40
+click 158 455
+move 300 478
+wait 55
+until phase=3 step=0
+wait 30
+click 222 37
+move 300 478
+wait 55
+click 222 37
+move 300 478
+wait 55
+until phase=3 step=0
+wait 30
+click 100 52
+move 300 478
+wait 55
+until phase=999
+wait 60

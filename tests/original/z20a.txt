@@ -1,0 +1,100 @@
+#! task 20 seed 1
+until phase=0 step=201
+wait 30
+click 45 460
+move 300 478
+wait 10
+until phase=1 step=400
+wait 30
+click 144 247
+move 300 478
+wait 45
+click 56 172
+move 300 478
+wait 45
+click 144 141
+move 300 478
+wait 45
+click 232 278
+move 300 478
+wait 45
+click 232 167
+move 300 478
+wait 45
+click 319 125
+move 300 478
+wait 45
+click 318 228
+move 300 478
+wait 45
+click 321 331
+move 300 478
+wait 45
+click 404 149
+move 300 478
+wait 45
+click 403 247
+move 300 478
+wait 45
+click 408 348
+move 300 478
+wait 45
+click 518 159
+move 300 478
+wait 45
+click 493 384
+move 300 478
+wait 45
+click 592 359
+move 300 478
+wait 45
+until phase=1 step=600
+wait 30
+click 120 188
+move 300 478
+wait 45
+click 32 113
+move 300 478
+wait 45
+click 120 82
+move 300 478
+wait 45
+click 208 219
+move 300 478
+wait 45
+click 208 108
+move 300 478
+wait 45
+click 295 66
+move 300 478
+wait 45
+click 294 169
+move 300 478
+wait 45
+click 297 272
+move 300 478
+wait 45
+click 380 90
+move 300 478
+wait 45
+click 379 188
+move 300 478
+wait 45
+click 384 289
+move 300 478
+wait 45
+click 494 100
+move 300 478
+wait 45
+click 469 325
+move 300 478
+wait 45
+click 568 300
+move 300 478
+wait 45
+click 222 378
+move 300 478
+wait 45
+until phase=999
+wait 60
+wait 120

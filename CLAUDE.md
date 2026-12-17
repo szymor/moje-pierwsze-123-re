@@ -43,11 +43,23 @@ tools/check "Moje pierwsze 1 2 3.iso"
 ```
 
 ```bash
-tools/build-ffmpeg-windows.sh
+tools/build-ffmpeg.sh windows
 ```
 
 ```bash
 cmake -S . -B build-win -G Ninja -DCMAKE_TOOLCHAIN_FILE=cmake/mingw-w64.cmake && cmake --build build-win
+```
+
+```bash
+tools/build-ffmpeg.sh linux && tools/package linux
+```
+
+```bash
+python3 tools/oracle/regress.py check "Moje pierwsze 1 2 3.iso" z01a
+```
+
+```bash
+tools/fuzz 60
 ```
 
 ```bash
@@ -72,7 +84,7 @@ tools/ghidra/setup.sh "Moje pierwsze 1 2 3.iso"
 Layout: `src/vfs/` (the disc), `src/formats/` (one reader per format), `src/tool/` (`mp123tool`, headless),
 `src/engine/` (one step per frame, no clock, no window), `src/screens/` (a file per
 screen or task; `task.c` is what tasks share, `carry.c` what 12 and 13 share), `src/player/` (`mp123`: window, viewer, script runner),
-`tests/` (hand-made data; `tests/scripts/` play the game and need the disc), `tools/mp123fmt.py` (reference
+`tests/` (hand-made data; `tests/scripts/` play the game and need the disc; `tests/original/` runs on both programs), `tools/mp123fmt.py` (reference
 reader), `tools/oracle/` (the original under Wine). Every format gets a Python and a C reader whose dumps must be
 identical; add new dumps to `tools/check`.
 

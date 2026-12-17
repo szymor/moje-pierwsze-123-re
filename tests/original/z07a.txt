@@ -1,0 +1,174 @@
+#! task 7 seed 5
+until phase=0 step=200
+wait 60
+press 320 350
+wait 5
+move 100 200
+wait 30
+move 400 180
+wait 20
+move 100 200
+wait 10
+release 100 200
+move 300 470
+wait 60
+press 533 288
+wait 5
+move 530 180
+wait 5
+release 530 180
+move 300 470
+wait 60
+press 408 288
+wait 5
+move 515 180
+wait 5
+release 515 180
+move 300 470
+wait 60
+press 265 288
+wait 5
+move 500 180
+wait 5
+release 500 180
+move 300 470
+wait 60
+press 528 305
+wait 5
+move 485 180
+wait 5
+release 485 180
+move 300 470
+wait 60
+press 399 305
+wait 5
+move 470 180
+wait 5
+release 470 180
+move 300 470
+wait 60
+press 266 305
+wait 5
+move 455 180
+wait 5
+release 455 180
+move 300 470
+wait 60
+press 536 322
+wait 5
+move 440 180
+wait 5
+release 440 180
+move 300 470
+wait 60
+press 409 322
+wait 5
+move 425 180
+wait 5
+release 425 180
+move 300 470
+wait 60
+press 266 322
+wait 5
+move 410 180
+wait 5
+release 410 180
+move 300 470
+wait 60
+press 540 339
+wait 5
+move 395 180
+wait 5
+release 395 180
+move 300 470
+wait 60
+press 411 339
+wait 5
+move 380 180
+wait 5
+release 380 180
+move 300 470
+wait 60
+press 270 339
+wait 5
+move 365 180
+wait 5
+release 365 180
+move 300 470
+wait 60
+press 533 356
+wait 5
+move 350 180
+wait 5
+release 350 180
+move 300 470
+wait 60
+press 401 356
+wait 5
+move 335 180
+wait 5
+release 335 180
+move 300 470
+wait 60
+press 264 356
+wait 5
+move 320 180
+wait 5
+release 320 180
+move 300 470
+wait 60
+press 534 373
+wait 5
+move 305 180
+wait 5
+release 305 180
+move 300 470
+wait 60
+press 398 373
+wait 5
+move 290 180
+wait 5
+release 290 180
+move 300 470
+wait 60
+press 277 373
+wait 5
+move 275 180
+wait 5
+release 275 180
+move 300 470
+wait 60
+press 539 390
+wait 5
+move 260 180
+wait 5
+release 260 180
+move 300 470
+wait 60
+press 409 390
+wait 5
+move 245 180
+wait 5
+release 245 180
+move 300 470
+wait 60
+press 269 390
+wait 5
+move 230 180
+wait 5
+release 230 180
+move 300 470
+wait 60
+until phase=1 step=106
+wait 60
+click 64 455
+move 300 470
+until phase=2 step=0
+wait 60
+click 205 62
+move 300 470
+wait 60
+click 201 27
+move 300 470
+until phase=999
+wait 60

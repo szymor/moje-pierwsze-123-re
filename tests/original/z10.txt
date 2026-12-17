@@ -1,0 +1,58 @@
+#! task 10 seed 5
+until phase=1
+wait 60
+click 226 131
+move 300 478
+wait 120
+click 509 319
+move 300 478
+wait 120
+click 268 221
+move 300 478
+wait 120
+click 336 105
+move 300 478
+wait 120
+click 392 257
+move 300 478
+wait 120
+click 430 151
+move 300 478
+wait 120
+click 536 224
+move 300 478
+wait 120
+click 226 131
+move 300 478
+wait 60
+click 536 107
+move 300 478
+until phase=2
+until step=0
+wait 200
+click 31 21
+move 300 478
+wait 120
+click 31 21
+move 300 478
+wait 5
+until phase=2 step=0
+wait 200
+click 342 33
+move 300 478
+until phase=3
+until phase=2
+until step=0
+wait 200
+click 253 32
+move 300 478
+wait 60
+click 208 38
+move 300 478
+wait 60
+until phase=2 step=0
+wait 200
+click 165 30
+move 300 478
+until phase=999
+wait 100

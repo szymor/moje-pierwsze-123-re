@@ -101,6 +101,11 @@ maps 2 1
 suitcase 2 1
 END
 
+step "every shot of the original that was equal"
+cmake -S . -B build-regress -G Ninja -DCMAKE_BUILD_TYPE=Release >/dev/null
+cmake --build build-regress --target mp123 >out/build-regress.log 2>&1 || { cat out/build-regress.log; exit 1; }
+MP123=$PWD/build-regress/mp123 python3 -I tools/oracle/regress.py check "$iso" 2>out/regress.log
+
 step "window, sound and saved files"
 rm -rf out/save && mkdir out/save
 # The time-out ends it with a signal, which closes the window like the user would. The dummy video driver

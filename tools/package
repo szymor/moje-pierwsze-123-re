@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# Build a package in dist/: tools/package linux|windows
+# First: tools/build-ffmpeg.sh with the same word. Uses a static SDL if CMake finds one, or packs the shared one.
+# A Linux package needs at least the glibc it was built with; CI builds it on an old distribution.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+case ${1:-} in
+linux)
+    export PKG_CONFIG_PATH=$PWD/third_party/ffmpeg-linux/lib/pkgconfig
+    options=() ;;
+windows) options=(-DCMAKE_TOOLCHAIN_FILE=cmake/mingw-w64.cmake) ;;
+*) sed -n '2,4p' "$0"; exit 2 ;;
+esac
+build=build-package-$1
+rm -rf "$build"
+cmake -S . -B "$build" -G Ninja -DCMAKE_BUILD_TYPE=Release -DMP123_PACKAGE=ON "${options[@]}" >/dev/null
+cmake --build "$build" --target mp123 >"$build/build.log" || { cat "$build/build.log"; exit 1; }
+mkdir -p dist
+rm -f dist/mp123-*-"$1"-x86_64.*
+(cd "$build" && cpack -B "$PWD/../dist" >cpack.log) || { cat "$build/cpack.log"; exit 1; }
+rm -rf dist/_CPack_Packages
+python3 -I tools/check_package.py "$1" dist/mp123-*-"$1"-x86_64.*

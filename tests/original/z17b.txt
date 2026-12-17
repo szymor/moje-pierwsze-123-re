@@ -1,0 +1,150 @@
+#! task 17 seed 5
+until phase=0 step=0
+wait 30
+click 34 74
+move 300 478
+wait 20
+wait 60
+click 33 29
+move 300 478
+wait 30
+until phase=1 step=103
+wait 40
+click 158 455
+move 300 478
+wait 10
+until phase=2 step=200
+wait 30
+press 44 377
+move 250 150
+wait 20
+release 250 150
+move 300 478
+wait 40
+press 44 377
+move 250 150
+wait 20
+release 250 150
+move 300 478
+wait 40
+press 14 134
+move 270 300
+wait 20
+release 270 300
+move 300 478
+wait 40
+press 44 134
+move 270 300
+wait 20
+release 270 300
+move 300 478
+wait 40
+press 14 161
+move 270 300
+wait 20
+release 270 300
+move 300 478
+wait 40
+press 44 161
+move 270 300
+wait 20
+release 270 300
+move 300 478
+wait 40
+press 14 188
+move 270 300
+wait 20
+release 270 300
+move 300 478
+wait 20
+until phase=2 step=204
+wait 40
+press 14 188
+move 420 300
+wait 20
+release 420 300
+move 300 478
+wait 40
+press 44 188
+move 420 300
+wait 20
+release 420 300
+move 300 478
+wait 40
+press 14 215
+move 420 300
+wait 20
+release 420 300
+move 300 478
+wait 40
+press 44 215
+move 420 300
+wait 20
+release 420 300
+move 300 478
+wait 40
+press 14 242
+move 560 300
+wait 20
+release 560 300
+move 300 478
+wait 40
+press 44 242
+move 560 300
+wait 20
+release 560 300
+move 300 478
+wait 40
+press 14 269
+move 560 300
+wait 20
+release 560 300
+move 300 478
+wait 40
+press 44 269
+move 560 300
+wait 20
+release 560 300
+move 300 478
+wait 40
+press 14 296
+move 560 300
+wait 20
+release 560 300
+move 300 478
+wait 40
+press 44 296
+move 560 300
+wait 20
+release 560 300
+move 300 478
+wait 40
+press 14 323
+move 560 300
+wait 20
+release 560 300
+move 300 478
+wait 40
+press 44 323
+move 560 300
+wait 20
+release 560 300
+move 300 478
+wait 40
+until phase=2 step=300
+wait 40
+click 76 30
+move 300 478
+wait 20
+wait 60
+click 76 30
+move 300 478
+wait 20
+until phase=2 step=300
+wait 30
+click 606 28
+move 300 478
+wait 20
+until phase=999
+wait 60
+wait 120

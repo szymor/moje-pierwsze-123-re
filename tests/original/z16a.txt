@@ -1,0 +1,74 @@
+#! task 16 seed 3340
+until phase=1
+wait 30
+click 225 139
+move 300 478
+wait 55
+click 225 139
+move 300 478
+wait 55
+click 368 142
+move 300 478
+wait 55
+click 518 140
+move 300 478
+wait 55
+click 236 236
+move 300 478
+wait 55
+click 374 233
+move 300 478
+wait 55
+click 509 243
+move 300 478
+wait 55
+click 235 347
+move 300 478
+wait 55
+click 374 341
+move 300 478
+wait 55
+click 526 340
+move 300 478
+wait 55
+until phase=2
+until phase=2 step=0
+wait 30
+click 225 139
+move 300 478
+wait 55
+click 368 142
+move 300 478
+wait 55
+click 518 140
+move 300 478
+wait 55
+click 236 236
+move 300 478
+wait 55
+click 235 347
+move 300 478
+wait 55
+click 526 340
+move 300 478
+wait 55
+until phase=2 step=202
+wait 40
+click 64 455
+move 300 478
+wait 55
+until phase=3 step=0
+wait 30
+click 250 39
+move 300 478
+wait 55
+click 250 39
+move 300 478
+wait 55
+until phase=3 step=0
+wait 30
+click 190 48
+move 300 478
+wait 55
+until phase=999
+wait 60

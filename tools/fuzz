@@ -1,0 +1,15 @@
+#!/bin/sh
+# Fuzz the readers of the disc's files under ASan and UBSan. Usage: tools/fuzz [SECONDS]
+# Needs Clang. The files of extracted/ (see tools/check) are the seeds; the corpus stays in work/fuzz/.
+set -eu
+cd "$(dirname "$0")/.."
+[ -d extracted/SEQ ] || { echo "no extracted/ folder: run tools/check DISC.iso first"; exit 1; }
+CC=clang cmake -S . -B build-fuzz -G Ninja -DMP123_FUZZ=ON -DMP123_VIDEO=OFF >/dev/null
+cmake --build build-fuzz --target fuzz_formats >out/fuzz-build.log 2>&1 || { cat out/fuzz-build.log; exit 1; }
+mkdir -p work/fuzz/corpus work/fuzz/seeds work/fuzz/found
+# One small file of every kind, and the smallest animations: large files only make the fuzzer slow.
+find extracted -type f -size -200k ! -name '*.WAV' ! -name '*.wav' -exec cp -n {} work/fuzz/seeds/ \;
+build-fuzz/fuzz_formats -max_total_time="${1:-60}" -max_len=262144 -rss_limit_mb=4096 -timeout=20 \
+    -artifact_prefix=work/fuzz/found/ work/fuzz/corpus work/fuzz/seeds >out/fuzz.log 2>&1 ||
+    { tail -40 out/fuzz.log; exit 1; }
+tail -1 out/fuzz.log
