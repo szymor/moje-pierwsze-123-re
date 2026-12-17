@@ -107,6 +107,7 @@ if(MP123_PACKAGE)
   endif()
   install(TARGETS mp123 RUNTIME DESTINATION .)
   install(FILES packaging/README.txt DESTINATION .)
+  install(FILES LICENSE DESTINATION . RENAME LICENSE.txt)
   install(FILES packaging/NOTICES.txt packaging/SDL-LICENSE.txt "${FFMPEG_LIBRARY_DIRS}/../share/ffmpeg.txt"
                 "${FFMPEG_LIBRARY_DIRS}/../share/COPYING.LGPLv2.1" DESTINATION licenses)
   if(WIN32)

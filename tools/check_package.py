@@ -14,7 +14,7 @@ import tempfile
 import zipfile
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-BOTH = [r'README\.txt', r'licenses/(NOTICES\.txt|SDL-LICENSE\.txt|ffmpeg\.txt|COPYING\.LGPLv2\.1)']
+BOTH = [r'README\.txt', r'LICENSE\.txt', r'licenses/(NOTICES\.txt|SDL-LICENSE\.txt|ffmpeg\.txt|COPYING\.LGPLv2\.1)']
 EXPECTED = {
     'linux': BOTH + ['mp123', r'mp123\.(desktop|svg)', r'lib/lib(avcodec|avutil)\.so\.\d+', r'lib/libSDL3\.so\.0'],
     'windows': BOTH + [r'mp123\.exe', r'(avcodec|avutil)-\d+\.dll', r'SDL3\.dll'],

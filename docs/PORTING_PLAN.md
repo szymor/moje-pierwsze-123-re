@@ -22,7 +22,7 @@ The owner accepted the plan's defaults on 2026-12-15.
 | Language / libraries / build | **Decided:** C17 + SDL3 + CMake; FFmpeg (LGPL build) only for the three intro AVIs. |
 | Quoted screenshots in RE docs (guidelines §1 rule 2 exception) | **Decided for now:** none, unless the owner says otherwise. |
 | Intro videos | **Decided** (defaults accepted): link FFmpeg (libavcodec, LGPL, dynamic). See §6 risk R4. |
-| Licence of new code, packaging, release | **Packaging decided** (default accepted): Linux tarball and Windows zip, no AppImage. **Open:** the licence of the new code; until there is one, the packages do not say any. No release without the owner. |
+| Licence of new code, packaging, release | **Packaging decided** (default accepted): Linux tarball and Windows zip, no AppImage. **Licence decided** 2026-12-17: MIT ([LICENSE](../LICENSE)), for the new code only. No release without the owner. |
 
 ---
 
@@ -269,6 +269,6 @@ As §8, with these specifics:
 
 ## 7. Next steps
 
-1. Owner: choose a licence for the new code; push to a remote, so that CI runs for the first time; try the Windows package on
+1. Owner: push to a remote, so that CI runs for the first time; try the Windows package on
    Windows; hear whether the song and its picture stay together.
 2. Owner: copy the disc again if possible (R11).

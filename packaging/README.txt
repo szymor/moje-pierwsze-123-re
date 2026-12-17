@@ -16,4 +16,5 @@ file otherwise.
 Keys: Esc leaves a task, Ctrl+S speech and effects, Ctrl+M music, F11 full screen, F10 smooth scaling.
 
 The game, its pictures, sounds and films belong to their owners. This program is an independent
-reimplementation, not affiliated with them. Licences of the libraries: see the licenses folder.
+reimplementation, not affiliated with them. It is under the MIT licence (LICENSE.txt); for the
+libraries see the licenses folder.
