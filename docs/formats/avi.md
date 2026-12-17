@@ -13,5 +13,6 @@ Three ordinary RIFF AVI files in `WSTEP\`, one video and one mono PCM stream eac
 - An empty picture chunk means "no change".
 - Pictures hold changes to the one before, so all must be decoded in order.
 
-The port decodes with FFmpeg (`src/engine/video.c`), converts to 24 bits and cuts off the low bits for RGB565. How Windows 95's drivers rounded or
+The port decodes with FFmpeg's libavcodec and converts to RGB565 itself (`src/engine/video.c`), so that every version of FFmpeg gives the same
+colours: low bits cut off; Indeo's colour planes, a quarter of the size, scaled up bilinearly; BT.601, black at 16. How Windows 95's drivers rounded or
 dithered to 16 bits is not known, and the original's videos cannot be captured under Wine ([oracle.md](../re/oracle.md)).

@@ -176,4 +176,4 @@ memory (part: `**474bc0+688+30`, the intro's switch: `475c28`) and with clicks:
 | Click beside the song, switch off | Title |
 
 Not compared: the pictures of the videos, their colours, and sound against picture. The port's decoded pictures were compared with those of the
-`ffmpeg` program instead: the expected frame number, and equal but for the bits that 16-bit colour cuts off and the scaling of Indeo's colour planes.
+`ffmpeg` program instead: the expected frame number, and equal but for the bits that 16-bit colour cuts off and small differences in how Indeo's colour planes are scaled up.

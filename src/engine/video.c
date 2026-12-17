@@ -4,7 +4,8 @@
 
 #ifdef MP123_VIDEO
 #include <libavcodec/avcodec.h>
-#include <libswscale/swscale.h>
+
+#include "util/bytes.h"
 
 struct Video {
     Uint8 *file;
@@ -12,8 +13,6 @@ struct Video {
     AVCodecContext *codec;
     AVPacket *packet;
     AVFrame *frame;
-    struct SwsContext *to_rgb;
-    Uint8 *rgb;     /* three bytes a pixel */
     Uint16 *pixels; /* what is shown */
     int next;       /* picture to decode */
 };
@@ -49,9 +48,8 @@ Video *video_open(Vfs *vfs, const char *path)
     v->file = vfs_read_game(vfs, path, &size);
     if (v->file && avi_load(&v->avi, v->file, size) && open_codec(v)) {
         size_t pixels = (size_t)v->avi.width * (size_t)v->avi.height;
-        v->rgb = SDL_calloc(pixels, 3);
         v->pixels = SDL_calloc(pixels, sizeof *v->pixels);
-        if (v->rgb && v->pixels) return v;
+        if (v->pixels) return v;
     }
     video_close(v);
     return NULL;
@@ -60,12 +58,10 @@ Video *video_open(Vfs *vfs, const char *path)
 void video_close(Video *v)
 {
     if (!v) return;
-    sws_freeContext(v->to_rgb);
     av_frame_free(&v->frame);
     av_packet_free(&v->packet);
     avcodec_free_context(&v->codec);
     avi_free(&v->avi);
-    SDL_free(v->rgb);
     SDL_free(v->pixels);
     SDL_free(v->file);
     SDL_free(v);
@@ -81,19 +77,48 @@ static bool decode(Video *v, const AviPicture *p)
     return ok && avcodec_receive_frame(v->codec, v->frame) >= 0;
 }
 
+static Uint16 rgb565(int r, int g, int b)
+{
+    return (Uint16)(SDL_clamp(r, 0, 255) >> 3 << 11 | SDL_clamp(g, 0, 255) >> 2 << 5 | SDL_clamp(b, 0, 255) >> 3);
+}
+
+/* One colour plane of Indeo 3 at a pixel, times 64. A sample covers 4 x 4 pixels; between their centres it is bilinear. */
+static int colour_at(const AVFrame *f, int plane, int x, int y)
+{
+    int w = (f->width + 3) / 4, h = (f->height + 3) / 4, across = 2 * x + 5, down = 2 * y + 5; /* in eighths, + 1 */
+    int x0 = SDL_clamp(across / 8 - 1, 0, w - 1), x1 = SDL_min(across / 8, w - 1), fx = across % 8;
+    int y0 = SDL_clamp(down / 8 - 1, 0, h - 1), y1 = SDL_min(down / 8, h - 1), fy = down % 8;
+    const Uint8 *a = f->data[plane] + y0 * f->linesize[plane], *b = f->data[plane] + y1 * f->linesize[plane];
+    return (8 - fy) * ((8 - fx) * a[x0] + fx * a[x1]) + fy * ((8 - fx) * b[x0] + fx * b[x1]);
+}
+
+/* BT.601 with black at 16 and white at 235, as FFmpeg takes it. */
+static Uint16 from_yuv(const AVFrame *f, int x, int y)
+{
+    int l = 298 * 64 * (f->data[0][y * f->linesize[0] + x] - 16) + (1 << 13);
+    int u = colour_at(f, 1, x, y) - 128 * 64, v = colour_at(f, 2, x, y) - 128 * 64;
+    return rgb565((l + 409 * v) / (1 << 14), (l - 100 * u - 208 * v) / (1 << 14), (l + 516 * u) / (1 << 14));
+}
+
+/* The decoders' three formats. Done here, so that every version of FFmpeg gives the same colours. */
 static void convert(Video *v)
 {
-    int w = v->avi.width, h = v->avi.height;
     const AVFrame *f = v->frame;
+    int w = v->avi.width, h = v->avi.height;
     if (f->width != w || f->height != h) return;
-    v->to_rgb = sws_getCachedContext(v->to_rgb, w, h, f->format, w, h, AV_PIX_FMT_RGB24,
-                                     SWS_BILINEAR | SWS_ACCURATE_RND | SWS_BITEXACT, NULL, NULL, NULL);
-    Uint8 *out[4] = { v->rgb };
-    int pitch[4] = { 3 * w };
-    if (!v->to_rgb || sws_scale(v->to_rgb, (const Uint8 *const *)f->data, f->linesize, 0, h, out, pitch) != h) return;
-    for (size_t i = 0; i < (size_t)w * (size_t)h; i++) {
-        const Uint8 *c = v->rgb + 3 * i;
-        v->pixels[i] = (Uint16)(c[0] >> 3 << 11 | c[1] >> 2 << 5 | c[2] >> 3);
+    for (int y = 0; y < h; y++) {
+        const Uint8 *row = f->data[0] + y * f->linesize[0];
+        for (int x = 0; x < w; x++) {
+            Uint16 *out = &v->pixels[y * w + x];
+            if (f->format == AV_PIX_FMT_RGB24) {
+                *out = rgb565(row[3 * x], row[3 * x + 1], row[3 * x + 2]);
+            } else if (f->format == AV_PIX_FMT_RGB555LE) {
+                unsigned c = rd16(row + 2 * x);
+                *out = (Uint16)((c & 0x7FE0) << 1 | (c >> 4 & 0x20) | (c & 0x1F)); /* green's top bit again below it */
+            } else if (f->format == AV_PIX_FMT_YUV410P) {
+                *out = from_yuv(f, x, y);
+            }
+        }
     }
 }
 

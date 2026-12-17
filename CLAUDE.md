@@ -43,6 +43,10 @@ tools/check "Moje pierwsze 1 2 3.iso"
 ```
 
 ```bash
+tools/build-ffmpeg-windows.sh
+```
+
+```bash
 cmake -S . -B build-win -G Ninja -DCMAKE_TOOLCHAIN_FILE=cmake/mingw-w64.cmake && cmake --build build-win
 ```
 
