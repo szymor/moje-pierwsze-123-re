@@ -22,7 +22,7 @@ The owner accepted the plan's defaults on 2026-12-15.
 | Language / libraries / build | **Decided:** C17 + SDL3 + CMake; FFmpeg (LGPL build) only for the three intro AVIs. |
 | Quoted screenshots in RE docs (guidelines §1 rule 2 exception) | **Decided for now:** none, unless the owner says otherwise. |
 | Intro videos | **Decided** (defaults accepted): link FFmpeg (libavcodec, LGPL, dynamic). See §6 risk R4. |
-| Licence of new code, packaging, release | **Packaging decided** (default accepted): Linux tarball and Windows zip, no AppImage. **Licence decided** 2026-12-17: MIT ([LICENSE](../LICENSE)), for the new code only. No release without the owner. |
+| Licence of new code, packaging, release | **Packaging decided** (default accepted): Linux tarball and Windows zip, no AppImage. **Licence decided** 2026-12-17: MIT ([LICENSE](../LICENSE)), for the new code only. **Release decided** 2026-12-17: CI replaces one release, `latest`, after every push to master for which all jobs pass. |
 
 ---
 

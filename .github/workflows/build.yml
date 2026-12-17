@@ -8,6 +8,11 @@ on:
 permissions:
   contents: read
 
+# A newer push stops the run before it, so that an older build cannot replace a newer release.
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
 # The disc is never available here, so only the build and the hand-made tests run.
 jobs:
   linux:
@@ -81,3 +86,29 @@ jobs:
           name: mp123-windows
           path: dist/*
           if-no-files-found: error
+
+  # One release, "latest", that always holds the packages of the newest commit on master for which every job passed.
+  release:
+    if: github.ref == 'refs/heads/master' && github.event_name != 'pull_request'
+    needs: [linux, windows, package-linux, package-windows]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: packages
+          merge-multiple: true
+      - name: Replace the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          # Both must be there before the old release goes.
+          files=(packages/mp123-*-linux-x86_64.tar.gz packages/mp123-*-windows-x86_64.zip)
+          for file in "${files[@]}"; do test -f "$file"; done
+          if gh release view latest >/dev/null 2>&1; then gh release delete latest --yes --cleanup-tag; fi
+          gh release create latest --latest --target "$GITHUB_SHA" --title "Latest build" --notes "Built from commit $GITHUB_SHA.
+          No file of the game is included: you need your own disc, or an image of it. See README.txt in the package." "${files[@]}"
